@@ -69,7 +69,7 @@ export function batchDeleteFileApi(data: IBatchDeleteFileReq) {
   })
 }
 
-// 从 admin 获取 asset 文件上传 token
+/** 经 admin BFF 代领 asset 第三平面上传能力票 */
 export function getUploadTokenApi() {
   return ajax<IGetUploadTokenRes>({
     method: "POST",
@@ -77,7 +77,7 @@ export function getUploadTokenApi() {
   })
 }
 
-// 文件上传：携带 asset 上传 token 直连 asset_api
+/** 经网关直传 asset file_public（Bearer = uploadToken） */
 export function uploadFileApi(data: IUploadFileReq, uploadToken: string) {
   const formData = new FormData()
   formData.append("file", data.file)
@@ -85,7 +85,7 @@ export function uploadFileApi(data: IUploadFileReq, uploadToken: string) {
 
   return ajax<IUploadFileRes>({
     method: "POST",
-    url: `${config.baseAPI}/beaver/api/asset/file/v1/upload`,
+    url: `${config.baseAPI}/beaver/api/asset/file_public/v1/upload`,
     data: formData,
     headers: {
       Authorization: `Bearer ${uploadToken}`

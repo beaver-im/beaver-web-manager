@@ -24,9 +24,39 @@ import type { IUploadResult, IUploadStyle, UploadFileType } from "@/types/utils/
 import { getUploadTokenApi, uploadFileApi } from "@/api/file"
 import { getAudioInfo, getFileType, getImageAttribute, getVideoInfo } from "@/utils/tools"
 
-/**
- * @description: 根据文件类型获取上传元数据与样式信息
- */
+const TOKEN_SKEW_MS = 60_000
+
+let cachedToken = ""
+let cachedExpireAt = 0
+let inflight: Promise<string> | null = null
+
+async function ensureUploadToken(): Promise<string> {
+  const now = Date.now()
+  if (cachedToken && now < cachedExpireAt - TOKEN_SKEW_MS) {
+    return cachedToken
+  }
+  if (inflight) return inflight
+
+  inflight = (async () => {
+    const tokenResponse = await getUploadTokenApi()
+    if (!tokenResponse || tokenResponse.code !== 0 || !tokenResponse.result?.uploadToken) {
+      throw new Error(tokenResponse?.msg || "获取上传凭证失败")
+    }
+    const expiresIn = typeof tokenResponse.result.expiresIn === "number" && tokenResponse.result.expiresIn > 0
+      ? tokenResponse.result.expiresIn
+      : 600
+    cachedToken = tokenResponse.result.uploadToken
+    cachedExpireAt = Date.now() + expiresIn * 1000
+    return cachedToken
+  })()
+
+  try {
+    return await inflight
+  } finally {
+    inflight = null
+  }
+}
+
 async function getFileInfoAndStyle(file: File, type: UploadFileType): Promise<{
   fileInfo: IUploadFileInfo
   style: IUploadStyle
@@ -39,7 +69,6 @@ async function getFileInfoAndStyle(file: File, type: UploadFileType): Promise<{
         style: imageInfo
       }
     }
-
     case "video": {
       const videoInfo = await getVideoInfo(file)
       return {
@@ -47,7 +76,6 @@ async function getFileInfoAndStyle(file: File, type: UploadFileType): Promise<{
         style: videoInfo
       }
     }
-
     case "audio": {
       const audioInfo = await getAudioInfo(file)
       return {
@@ -55,7 +83,6 @@ async function getFileInfoAndStyle(file: File, type: UploadFileType): Promise<{
         style: audioInfo
       }
     }
-
     case "file":
     default:
       return {
@@ -65,11 +92,6 @@ async function getFileInfoAndStyle(file: File, type: UploadFileType): Promise<{
   }
 }
 
-/**
- * @description: 统一的文件上传方法
- * @param file 要上传的文件
- * @returns Promise<IUploadResult>
- */
 export async function uploadFile(file: File): Promise<IUploadResult> {
   if (!(file instanceof File) || file.size === 0) {
     throw new Error("请选择有效的非空文件")
@@ -78,12 +100,8 @@ export async function uploadFile(file: File): Promise<IUploadResult> {
   const detectedType = getFileType(file.type)
   const fileType: UploadFileType = detectedType === "other" ? "file" : detectedType
   const { fileInfo, style } = await getFileInfoAndStyle(file, fileType)
-  const tokenResponse = await getUploadTokenApi()
-  if (!tokenResponse || tokenResponse.code !== 0 || !tokenResponse.result?.uploadToken) {
-    const message = tokenResponse?.msg || "获取上传凭证失败"
-    throw new Error(message)
-  }
-  const response = await uploadFileApi({ file, fileInfo }, tokenResponse.result.uploadToken)
+  const uploadToken = await ensureUploadToken()
+  const response = await uploadFileApi({ file, fileInfo }, uploadToken)
 
   if (!response || typeof response.code !== "number") {
     throw new Error("文件上传失败：服务端响应格式错误")
@@ -95,24 +113,15 @@ export async function uploadFile(file: File): Promise<IUploadResult> {
   }
 
   const result = response.result
-  if (
-    !result
-    || typeof result.fileKey !== "string"
-    || !result.fileKey
-    || typeof result.fileUrl !== "string"
-    || !result.fileUrl
-    || typeof result.originalName !== "string"
-    || !result.originalName
-  ) {
-    throw new Error("文件上传失败：服务端返回的文件信息不完整")
+  if (!result || typeof result.fileUrl !== "string" || !result.fileUrl) {
+    throw new Error("文件上传失败：服务端未返回文件地址")
   }
 
   return {
-    fileKey: result.fileKey,
     fileUrl: result.fileUrl,
     style,
     type: fileType,
-    originalName: result.originalName,
+    originalName: file.name,
     size: file.size
   }
 }

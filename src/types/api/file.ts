@@ -63,10 +63,7 @@ export interface IUploadFileInfo {
 
 // 文件上传响应
 export interface IUploadFileRes {
-  fileKey: string
-  fileUrl?: string
-  originalName: string
-  fileInfo?: IUploadFileInfo
+  fileUrl: string
 }
 
 // 文件列表请求

@@ -52,6 +52,9 @@ request.interceptors.request.use(
     if (!headers.has("Authorization")) {
       headers.set("Token", localStorage.getItem("token") || "") // 对应 auth_admin.api 中的 Token header
     }
+    if (typeof FormData !== "undefined" && requestConfig.data instanceof FormData) {
+      headers.delete("Content-Type")
+    }
 
     requestConfig.headers = headers
     return requestConfig

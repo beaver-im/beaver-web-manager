@@ -33,7 +33,6 @@ export interface IUploadStyle {
 }
 
 export interface IUploadResult {
-  fileKey: string
   fileUrl: string
   style: IUploadStyle
   type: UploadFileType
