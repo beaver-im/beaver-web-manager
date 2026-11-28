@@ -1,4 +1,4 @@
-﻿# 🦫 Beaver Manager - 海狸IM后台管理系统
+# 🦫 Beaver Manager - 海狸IM后台管理系统
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-3.0.4-blue.svg)](VERSION)
@@ -85,9 +85,9 @@
 | **核心闭环** | beaver-server | [GitHub](https://github.com/beaver-im/beaver-server) | 后端微服务核心仓（自身即完整闭环） |
 | | beaver-flutter | [GitHub](https://github.com/beaver-im/beaver-flutter) | 移动端（Flutter，推荐） |
 | | beaver-desktop | [GitHub](https://github.com/beaver-im/beaver-desktop) | 桌面端核心（Electron） |
-| **门户 / SDK / 文档** | beaver-manager | [GitHub](https://github.com/beaver-im/beaver-manager) | 后台管理系统（本仓库） |
-| | beaver-open | [GitHub](https://github.com/beaver-im/beaver-open) | 开放平台门户 |
-| | beaver-oauth | [GitHub](https://github.com/beaver-im/beaver-oauth) | OAuth 授权登录 |
+| **门户 / SDK / 文档** | beaver-web-manager | [GitHub](https://github.com/beaver-im/beaver-web-manager) | 后台管理系统（本仓库） |
+| | beaver-web-open | [GitHub](https://github.com/beaver-im/beaver-web-open) | 开放平台门户 |
+| | beaver-web-oauth | [GitHub](https://github.com/beaver-im/beaver-web-oauth) | OAuth 授权登录 |
 | | beaver-sdk | [GitHub](https://github.com/beaver-im/beaver-sdk) | JS SDK & OpenClaw 插件 |
 | | beaver-docs | [GitHub](https://github.com/beaver-im/beaver-docs) | 官方文档站点 |
 | **配套后端增值** | beaver-server-backend | [GitHub](https://github.com/beaver-im/beaver-server-backend) | 后台管理接口 `backend_admin`（可选） |
@@ -130,4 +130,4 @@
 
 ## ⭐ Star历史
 
-[![Star History Chart](https://api.star-history.com/svg?repos=beaver-im/beaver-manager&type=Date)](https://star-history.com/#beaver-im/beaver-manager&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=beaver-im/beaver-web-manager&type=Date)](https://star-history.com/#beaver-im/beaver-web-manager&Date)

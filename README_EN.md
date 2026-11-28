@@ -1,4 +1,4 @@
-﻿# 🦫 Beaver Manager - Beaver IM Admin System
+# 🦫 Beaver Manager - Beaver IM Admin System
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-3.0.4-blue.svg)](VERSION)
@@ -62,9 +62,9 @@ All repositories live under the GitHub `beaver-im` organization. **Core clients 
 | **Core Loop** | beaver-server | [GitHub](https://github.com/beaver-im/beaver-server) | Core backend microservices (self-contained closed loop) |
 | | beaver-flutter | [GitHub](https://github.com/beaver-im/beaver-flutter) | Mobile (Flutter, recommended) |
 | | beaver-desktop | [GitHub](https://github.com/beaver-im/beaver-desktop) | Desktop core (Electron) |
-| **Portals / SDK / Docs** | beaver-manager | [GitHub](https://github.com/beaver-im/beaver-manager) | Admin management system (this repo) |
-| | beaver-open | [GitHub](https://github.com/beaver-im/beaver-open) | Open platform web portal |
-| | beaver-oauth | [GitHub](https://github.com/beaver-im/beaver-oauth) | OAuth authorization portal |
+| **Portals / SDK / Docs** | beaver-web-manager | [GitHub](https://github.com/beaver-im/beaver-web-manager) | Admin management system (this repo) |
+| | beaver-web-open | [GitHub](https://github.com/beaver-im/beaver-web-open) | Open platform web portal |
+| | beaver-web-oauth | [GitHub](https://github.com/beaver-im/beaver-web-oauth) | OAuth authorization portal |
 | | beaver-sdk | [GitHub](https://github.com/beaver-im/beaver-sdk) | JS SDK & OpenClaw adapter |
 | | beaver-docs | [GitHub](https://github.com/beaver-im/beaver-docs) | Official documentation site |
 | **Paired Server Add-on** | beaver-server-backend | [GitHub](https://github.com/beaver-im/beaver-server-backend) | Admin APIs (`backend_admin`, optional) |
@@ -107,4 +107,4 @@ Contact: [751135385@qq.com](mailto:751135385@qq.com)
 
 ## ⭐ Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=beaver-im/beaver-manager&type=Date)](https://star-history.com/#beaver-im/beaver-manager&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=beaver-im/beaver-web-manager&type=Date)](https://star-history.com/#beaver-im/beaver-web-manager&Date)
