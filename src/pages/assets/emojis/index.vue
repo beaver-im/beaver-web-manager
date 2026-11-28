@@ -170,7 +170,7 @@ import {
   getEmojiListApi,
   updateEmojiApi
 } from "@/api/emoji"
-import { uploadFile } from "@/api/upload"
+import { uploadFile } from "@/utils/upload"
 
 export default defineComponent({
   name: "AssetsEmojis",
@@ -185,7 +185,6 @@ export default defineComponent({
     const fileInput = ref(null)
     const uploading = ref(false)
     const previewUrl = ref('')
-    const selectedFile = ref(null)
 
     // 搜索表单
     const searchForm = reactive({
@@ -274,23 +273,27 @@ export default defineComponent({
       }
 
       uploading.value = true
-      const result = await uploadFile(file)
-      uploading.value = false
-      selectedFile.value = file
-      form.fileUrl = result.fileUrl
-      form.emojiInfo = {
-        width: result.style.width || 0,
-        height: result.style.height || 0,
+      try {
+        const result = await uploadFile(file)
+        form.fileUrl = result.fileUrl
+        form.emojiInfo = {
+          width: result.style.width || 0,
+          height: result.style.height || 0,
+        }
+        previewUrl.value = result.fileUrl
+        ElMessage.success("文件上传成功")
+      } catch (error) {
+        ElMessage.error(error instanceof Error ? error.message : "上传失败")
+      } finally {
+        uploading.value = false
+        input.value = ""
       }
-      previewUrl.value = result.fileUrl
-      ElMessage.success("文件上传成功")
     }
 
 
 
     // 删除文件
     const removeFile = () => {
-      selectedFile.value = null
       form.fileUrl = ''
       previewUrl.value = ''
       if (fileInput.value) {
@@ -301,8 +304,7 @@ export default defineComponent({
     // 新增表情
     const handleCreate = () => {
       isEdit.value = false
-      Object.assign(form, { title: "", fileUrl: "", authorId: "" })
-      selectedFile.value = null
+      Object.assign(form, { title: "", fileUrl: "", authorId: "", emojiInfo: { width: 0, height: 0 } })
       previewUrl.value = ''
       formDialogVisible.value = true
     }
@@ -316,7 +318,6 @@ export default defineComponent({
         fileUrl: row.fileUrl || "",
         authorId: row.authorId
       })
-      selectedFile.value = null
       previewUrl.value = row.fileUrl || ''
       formDialogVisible.value = true
     }
@@ -326,41 +327,25 @@ export default defineComponent({
       if (!formRef.value) return
       await formRef.value.validate()
       uploading.value = true
-
-      if (isEdit.value) {
-        let fileUrl = form.fileUrl
-        if (selectedFile.value) {
-          const result = await uploadFile(selectedFile.value)
-          fileUrl = result.fileUrl
-        }
-        const res = await updateEmojiApi(form.emojiId, { title: form.title, fileUrl })
-        uploading.value = false
+      try {
+        const res = isEdit.value
+          ? await updateEmojiApi(form.emojiId, { title: form.title, fileUrl: form.fileUrl })
+          : await createEmojiApi({
+              title: form.title,
+              fileUrl: form.fileUrl,
+              emojiInfo: form.emojiInfo
+            })
         if (res.code === 0) {
-          ElMessage.success("更新成功")
+          ElMessage.success(isEdit.value ? "更新成功" : "创建成功")
           formDialogVisible.value = false
           fetchEmojiList()
         } else {
-          ElMessage.error(res.msg || "更新失败")
+          ElMessage.error(res.msg || (isEdit.value ? "更新失败" : "创建失败"))
         }
-      } else {
-        if (!form.fileUrl) {
-          uploading.value = false
-          ElMessage.error("请选择表情文件")
-          return
-        }
-        const res = await createEmojiApi({
-          title: form.title,
-          fileUrl: form.fileUrl,
-          emojiInfo: form.emojiInfo
-        })
+      } catch (error) {
+        ElMessage.error(error instanceof Error ? error.message : "提交失败")
+      } finally {
         uploading.value = false
-        if (res.code === 0) {
-          ElMessage.success("创建成功")
-          formDialogVisible.value = false
-          fetchEmojiList()
-        } else {
-          ElMessage.error(res.msg || "创建失败")
-        }
       }
     }
 
@@ -394,7 +379,6 @@ export default defineComponent({
       fileInput,
       uploading,
       previewUrl,
-      selectedFile,
       fetchEmojiList,
       handleSearch,
       handleReset,

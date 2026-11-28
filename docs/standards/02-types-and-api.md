@@ -22,6 +22,8 @@
 
 **约束**：API 层只声明 `ajax<I...Res>({ method, url, params/data })`；调用方必须先看 `code`，失败分支不能假定 `result` 存在。未知输入先校验再收窄，不用 `as unknown as` 让不兼容契约“看起来能编译”。
 
+multipart 上传属于协议适配：API 层可创建 `FormData` 并声明 `multipart/form-data`，字段名和端点契约写在 API 层；页面仍只调用统一上传工具，不自行拼表单。`Token` 不在 API 层读取，由请求封装统一注入。
+
 **写法示例（不是已有端点）**：
 
 ```ts

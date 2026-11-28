@@ -20,43 +20,23 @@
  */
 
 export interface ImageSize {
-  height: number //宽度
-  width: number //高度
+  height: number // 高度
+  width: number // 宽度
 }
 
-export interface AliOptions {
-  accessKeyId: string
-  accessKeySecret: string
-  securityToken: string
-  bucket: string
-  region: string
+export type UploadFileType = "image" | "video" | "audio" | "file"
+
+export interface IUploadStyle {
+  width?: number
+  height?: number
+  duration?: number
 }
 
-export interface UploadInfo {
-  height?: number //图片的高度
-  width?: number //图片的宽度
-  md5: string //md5
-  name: string //名字
-  size: number //文件大小
-  rate?: number
-  sampleCount?: number
-  ext: string //后缀名
-  duration: number //音频时常
-  filePath: string //文件路径
-}
-
-export interface UploadOss {
-  file: File //文件
-  path: string //上传的路径
-  fileName?: string //文件名字，如果没有默认为该文件的md5
-  argument?: any //自定义参数
-  filePath?: string //文件路径
-}
-
-export interface AliUploadOss extends UploadOss {
-  options: AliOptions //ali oss数据
-}
-
-export interface QiNiuUploadOss extends UploadOss {
-  token: string //凭证
+export interface IUploadResult {
+  fileKey: string
+  fileUrl: string
+  style: IUploadStyle
+  type: UploadFileType
+  originalName: string
+  size: number
 }

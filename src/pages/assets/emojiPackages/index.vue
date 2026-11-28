@@ -347,7 +347,7 @@ import {
   removeEmojiFromPackageApi
 } from "@/api/emoji"
 import { EmojiPackageStatus } from "@/types/api/emoji"
-import { uploadFile } from "@/api/upload"
+import { uploadFile } from "@/utils/upload"
 
 export default defineComponent({
   name: "EmojiPackageList",
@@ -365,14 +365,12 @@ export default defineComponent({
     const fileInput = ref<HTMLInputElement | null>(null)
     const uploading = ref(false)
     const previewUrl = ref('')
-    const selectedFile = ref<File | null>(null)
     const emojiList = ref<any[]>([])
     const emojiLoading = ref(false)
     const emojiFileInput = ref<HTMLInputElement | null>(null)
     const emojiFormRef = ref<any>(null)
     const emojiUploading = ref(false)
     const emojiPreviewUrl = ref('')
-    const emojiSelectedFile = ref<File | null>(null)
 
     // 表情包状态映射
     const packageStatusMap = {
@@ -524,17 +522,21 @@ export default defineComponent({
       }
 
       uploading.value = true
-      const result = await uploadFile(file)
-      uploading.value = false
-      selectedFile.value = file
-      form.coverFile = result.fileUrl
-      previewUrl.value = result.fileUrl
-      ElMessage.success("文件上传成功")
+      try {
+        const result = await uploadFile(file)
+        form.coverFile = result.fileUrl
+        previewUrl.value = result.fileUrl
+        ElMessage.success("文件上传成功")
+      } catch (error) {
+        ElMessage.error(error instanceof Error ? error.message : "上传失败")
+      } finally {
+        uploading.value = false
+        target.value = ""
+      }
     }
 
     // 删除文件
     const removeFile = () => {
-      selectedFile.value = null
       form.coverFile = ''
       previewUrl.value = ''
       if (fileInput.value) {
@@ -565,20 +567,24 @@ export default defineComponent({
       }
 
       emojiUploading.value = true
-      const result = await uploadFile(file)
-      emojiUploading.value = false
-      emojiSelectedFile.value = file
-      emojiForm.fileUrl = result.fileUrl
-      emojiForm.emojiInfo = {
-        width: result.style.width || 0,
-        height: result.style.height || 0,
+      try {
+        const result = await uploadFile(file)
+        emojiForm.fileUrl = result.fileUrl
+        emojiForm.emojiInfo = {
+          width: result.style.width || 0,
+          height: result.style.height || 0,
+        }
+        emojiPreviewUrl.value = result.fileUrl
+        ElMessage.success("文件上传成功")
+      } catch (error) {
+        ElMessage.error(error instanceof Error ? error.message : "上传失败")
+      } finally {
+        emojiUploading.value = false
+        target.value = ""
       }
-      emojiPreviewUrl.value = result.fileUrl
-      ElMessage.success("文件上传成功")
     }
 
     const removeEmojiFile = () => {
-      emojiSelectedFile.value = null
       emojiForm.fileUrl = ''
       emojiPreviewUrl.value = ''
       if (emojiFileInput.value) {
@@ -609,7 +615,6 @@ export default defineComponent({
         description: "",
         type: "user"
       })
-      selectedFile.value = null
       previewUrl.value = ''
       formDialogVisible.value = true
     }
@@ -624,7 +629,6 @@ export default defineComponent({
         description: row.description,
         type: row.type
       })
-      selectedFile.value = null
       previewUrl.value = row.coverFile || ''
       formDialogVisible.value = true
     }
@@ -633,35 +637,33 @@ export default defineComponent({
     const submitForm = async () => {
       if (!formRef.value) return
       await formRef.value.validate()
-      if (isEdit.value) {
-        const res = await updateEmojiPackageApi({
-          packageId: form.packageId,
-          title: form.title,
-          coverFile: form.coverFile,
-          description: form.description,
-          type: form.type
-        })
+      uploading.value = true
+      try {
+        const res = isEdit.value
+          ? await updateEmojiPackageApi({
+              packageId: form.packageId,
+              title: form.title,
+              coverFile: form.coverFile,
+              description: form.description,
+              type: form.type
+            })
+          : await createEmojiPackageApi({
+              title: form.title,
+              coverFile: form.coverFile,
+              description: form.description,
+              type: form.type
+            })
         if (res.code === 0) {
-          ElMessage.success("更新成功")
+          ElMessage.success(isEdit.value ? "更新成功" : "创建成功")
           formDialogVisible.value = false
           fetchPackageList()
         } else {
-          ElMessage.error(res.msg || "更新失败")
+          ElMessage.error(res.msg || (isEdit.value ? "更新失败" : "创建失败"))
         }
-      } else {
-        const res = await createEmojiPackageApi({
-          title: form.title,
-          coverFile: form.coverFile,
-          description: form.description,
-          type: form.type
-        })
-        if (res.code === 0) {
-          ElMessage.success("创建成功")
-          formDialogVisible.value = false
-          fetchPackageList()
-        } else {
-          ElMessage.error(res.msg || "创建失败")
-        }
+      } catch (error) {
+        ElMessage.error(error instanceof Error ? error.message : "提交失败")
+      } finally {
+        uploading.value = false
       }
     }
 
@@ -687,23 +689,27 @@ export default defineComponent({
         return
       }
       emojiUploading.value = true
-      const res = await addEmojiToPackageApi({
-        packageId: emojiForm.packageId,
-        fileUrl: emojiForm.fileUrl,
-        title: emojiForm.title,
-        emojiInfo: emojiForm.emojiInfo,
-        authorId: emojiForm.authorId
-      })
-      emojiUploading.value = false
-      if (res.code === 0) {
-        ElMessage.success("添加成功")
-        emojiFormDialogVisible.value = false
-        fetchEmojiList(currentPackage.value.packageId)
-        Object.assign(emojiForm, { title: "", fileUrl: "", emojiInfo: { width: 0, height: 0 }, authorId: "" })
-        emojiSelectedFile.value = null
-        emojiPreviewUrl.value = ""
-      } else {
-        ElMessage.error(res.msg || "添加失败")
+      try {
+        const res = await addEmojiToPackageApi({
+          packageId: emojiForm.packageId,
+          fileUrl: emojiForm.fileUrl,
+          title: emojiForm.title,
+          emojiInfo: emojiForm.emojiInfo,
+          authorId: emojiForm.authorId
+        })
+        if (res.code === 0) {
+          ElMessage.success("添加成功")
+          emojiFormDialogVisible.value = false
+          fetchEmojiList(currentPackage.value.packageId)
+          Object.assign(emojiForm, { title: "", fileUrl: "", emojiInfo: { width: 0, height: 0 }, authorId: "" })
+          emojiPreviewUrl.value = ""
+        } else {
+          ElMessage.error(res.msg || "添加失败")
+        }
+      } catch (error) {
+        ElMessage.error(error instanceof Error ? error.message : "添加失败")
+      } finally {
+        emojiUploading.value = false
       }
     }
 
@@ -744,7 +750,6 @@ export default defineComponent({
       fileInput,
       uploading,
       previewUrl,
-      selectedFile,
       getStatusTagType,
       fetchPackageList,
       handleSearch,
@@ -776,7 +781,6 @@ export default defineComponent({
       emojiFileInput,
       emojiUploading,
       emojiPreviewUrl,
-      emojiSelectedFile,
       fetchEmojiList
     }
   }

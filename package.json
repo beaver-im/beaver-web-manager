@@ -16,12 +16,10 @@
   "dependencies": {
     "@element-plus/icons-vue": "2.3.1",
     "axios": "1.10.0",
-    "browser-md5-file": "^1.1.1",
     "crypto-js": "4.2.0",
     "element-plus": "2.10.2",
     "lodash-es": "4.17.21",
     "pinia": "3.0.3",
-    "qiniu-js": "3.4.2",
     "vue": "^3.5.17",
     "vue-router": "4.5.1"
   },

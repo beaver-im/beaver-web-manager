@@ -32,13 +32,41 @@ export interface IFileInfo {
   updatedAt: string
 }
 
+// 文件上传请求
+export interface IUploadFileReq {
+  file: File
+  fileInfo: IUploadFileInfo
+}
+
+// 获取文件上传 token 响应
+export interface IGetUploadTokenRes {
+  uploadToken: string
+  expiresIn: number
+}
+
+// 文件上传元数据
+export interface IUploadFileInfo {
+  type: "image" | "video" | "audio" | "document" | "archive" | "other"
+  imageFile?: {
+    width: number
+    height: number
+  }
+  videoFile?: {
+    width: number
+    height: number
+    duration: number
+  }
+  audioFile?: {
+    duration: number
+  }
+}
+
 // 文件上传响应
 export interface IUploadFileRes {
-  fileName: string
-  size: number
-  path: string
-  hash: string
-  type: string
+  fileKey: string
+  fileUrl?: string
+  originalName: string
+  fileInfo?: IUploadFileInfo
 }
 
 // 文件列表请求
