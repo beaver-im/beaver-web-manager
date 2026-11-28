@@ -19,154 +19,109 @@
  * beaver-manager-header-v1
  */
 
-import { uploadFileApi } from '@/api/file'
-import { getAudioInfo, getFileType, getImageAttribute, getVideoInfo } from '@/utils/tools'
+import type { IUploadFileInfo } from "@/types/api/file"
+import type { IUploadResult, IUploadStyle, UploadFileType } from "@/types/utils/upload"
+import { getUploadTokenApi, uploadFileApi } from "@/api/file"
+import { getAudioInfo, getFileType, getImageAttribute, getVideoInfo } from "@/utils/tools"
 
-// 上传文件类型
-export type UploadFileType = 'image' | 'video' | 'audio' | 'file'
+const TOKEN_SKEW_MS = 60_000
 
-// 上传结果的基础结构
-export interface UploadResult {
-  fileUrl: string
-  style: UploadStyle
-  type: UploadFileType
-  originalName?: string
-  size?: number
-  thumbnailKey?: string // 视频封面图文件ID（仅视频类型）
-}
+let cachedToken = ""
+let cachedExpireAt = 0
+let inflight: Promise<string> | null = null
 
-// 不同类型文件的样式信息
-export interface UploadStyle {
-  // 图片和视频共有
-  width?: number
-  height?: number
-  // 视频和音频共有
-  duration?: number
-}
-
-/**
- * @description: 将base64图片转换为File对象
- */
-const base64ToFile = (base64: string, filename: string): File => {
-  const arr = base64.split(',')
-  const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/jpeg'
-  const bstr = atob(arr[1])
-  let n = bstr.length
-  const u8arr = new Uint8Array(n)
-  while (n--) {
-    u8arr[n] = bstr.charCodeAt(n)
+async function ensureUploadToken(): Promise<string> {
+  const now = Date.now()
+  if (cachedToken && now < cachedExpireAt - TOKEN_SKEW_MS) {
+    return cachedToken
   }
-  return new File([u8arr], filename, { type: mime })
+  if (inflight) return inflight
+
+  inflight = (async () => {
+    const tokenResponse = await getUploadTokenApi()
+    if (!tokenResponse || tokenResponse.code !== 0 || !tokenResponse.result?.uploadToken) {
+      throw new Error(tokenResponse?.msg || "获取上传凭证失败")
+    }
+    const expiresIn = typeof tokenResponse.result.expiresIn === "number" && tokenResponse.result.expiresIn > 0
+      ? tokenResponse.result.expiresIn
+      : 600
+    cachedToken = tokenResponse.result.uploadToken
+    cachedExpireAt = Date.now() + expiresIn * 1000
+    return cachedToken
+  })()
+
+  try {
+    return await inflight
+  } finally {
+    inflight = null
+  }
 }
 
-
-/**
- * @description: 根据文件类型获取样式信息
- */
-const getFileStyle = async (file: File, type: UploadFileType): Promise<UploadStyle> => {
+async function getFileInfoAndStyle(file: File, type: UploadFileType): Promise<{
+  fileInfo: IUploadFileInfo
+  style: IUploadStyle
+}> {
   switch (type) {
-    case 'image': {
+    case "image": {
       const imageInfo = await getImageAttribute(file)
       return {
-        width: imageInfo.width,
-        height: imageInfo.height,
+        fileInfo: { type: "image", imageFile: imageInfo },
+        style: imageInfo
       }
     }
-
-    case 'video': {
+    case "video": {
       const videoInfo = await getVideoInfo(file)
       return {
-        width: videoInfo.width,
-        height: videoInfo.height,
-        duration: videoInfo.duration,
+        fileInfo: { type: "video", videoFile: videoInfo },
+        style: videoInfo
       }
     }
-
-    case 'audio': {
+    case "audio": {
       const audioInfo = await getAudioInfo(file)
       return {
-        duration: audioInfo.duration,
+        fileInfo: { type: "audio", audioFile: audioInfo },
+        style: audioInfo
       }
     }
-
-    case 'file':
+    case "file":
     default:
-      return {}
+      return {
+        fileInfo: { type: "other" },
+        style: {}
+      }
   }
 }
 
-/**
- * @description: 选择文件（统一入口）
- * @param accept 接受的文件类型，例如 'image/*', 'video/*', 'audio/*'，不传则允许所有文件
- * @param multiple 是否支持多选，默认 false
- * @returns Promise<File[]>
- */
-const selectFile = (accept?: string, multiple: boolean = false): Promise<File[]> => {
-  return new Promise((resolve) => {
-    const input = document.createElement('input')
-    input.type = 'file'
-    input.multiple = multiple
-    if (accept) {
-      input.accept = accept
-    }
+export async function uploadFile(file: File): Promise<IUploadResult> {
+  if (!(file instanceof File) || file.size === 0) {
+    throw new Error("请选择有效的非空文件")
+  }
 
-    input.onchange = (e) => {
-      const target = e.target as HTMLInputElement
-      if (target.files && target.files.length > 0) {
-        resolve(Array.from(target.files))
-      }
-      else {
-        resolve([])
-      }
-    }
-
-    input.oncancel = () => {
-      resolve([])
-    }
-
-    input.click()
-  })
-}
-
-/**
- * @description: 统一的文件上传方法
- * @param file 要上传的文件
- * @returns Promise<UploadResult>
- */
-export const uploadFile = async (file: File): Promise<UploadResult> => {
-  // 自动检测文件类型
   const detectedType = getFileType(file.type)
-  const fileType: UploadFileType = detectedType === 'other' ? 'file' : detectedType as UploadFileType
+  const fileType: UploadFileType = detectedType === "other" ? "file" : detectedType
+  const { fileInfo, style } = await getFileInfoAndStyle(file, fileType)
+  const uploadToken = await ensureUploadToken()
+  const response = await uploadFileApi({ file, fileInfo }, uploadToken)
 
-  // 先上传文件
-  const uploadResult = await uploadFileApi(file)
+  if (!response || typeof response.code !== "number") {
+    throw new Error("文件上传失败：服务端响应格式错误")
+  }
 
-  // 根据类型获取样式信息
-  const style = await getFileStyle(file, fileType)
+  if (response.code !== 0) {
+    const message = typeof response.msg === "string" && response.msg ? response.msg : "文件上传失败"
+    throw new Error(message)
+  }
+
+  const result = response.result
+  if (!result || typeof result.fileUrl !== "string" || !result.fileUrl) {
+    throw new Error("文件上传失败：服务端未返回文件地址")
+  }
 
   return {
-    fileUrl: uploadResult.fileUrl,
+    fileUrl: result.fileUrl,
     style,
     type: fileType,
-    originalName: uploadResult.originalName,
-    size: file.size,
+    originalName: file.name,
+    size: file.size
   }
-}
-
-
-/**
- * @description: 选择并上传文件（统一入口，支持多选）
- * @param accept 接受的文件类型，例如 'image/*', 'video/*', 'audio/*'，不传则允许所有文件
- * @param multiple 是否支持多选，默认 false
- * @returns Promise<UploadResult[]> 返回上传结果数组
- */
-export const selectAndUploadFile = async (accept?: string, multiple: boolean = false): Promise<UploadResult[]> => {
-  const files = await selectFile(accept, multiple)
-  if (files.length === 0) {
-    return []
-  }
-
-  // 并发上传所有文件
-  const uploadPromises = files.map(file => uploadFile(file))
-  return Promise.all(uploadPromises)
 }

@@ -150,7 +150,7 @@
         </el-form-item>
         <el-form-item label="安装包" prop="fileUrl">
           <el-upload action="#" :auto-upload="false" :limit="1" :on-change="handleFileChange">
-            <el-button type="primary">选择文件</el-button>
+            <el-button type="primary" :loading="versionUploading">选择文件</el-button>
           </el-upload>
         </el-form-item>
         <el-form-item label="描述">
@@ -207,7 +207,7 @@ import {
   getArchDescription,
   getAvailableArchs
 } from '@/utils/constants/platform'
-import { uploadFile } from '@/api/upload'
+import { uploadFile } from '@/utils/upload'
 
 export default defineComponent({
   name: 'ReleaseApps',
@@ -219,6 +219,7 @@ export default defineComponent({
     const appSubmitting = ref(false)
     const archSubmitting = ref(false)
     const versionSubmitting = ref(false)
+    const versionUploading = ref(false)
     const appDialogVisible = ref(false)
     const manageVisible = ref(false)
     const archFormDialogVisible = ref(false)
@@ -407,9 +408,16 @@ export default defineComponent({
 
     const handleFileChange = async (file: { raw?: File }) => {
       if (!file.raw) return
-      const result = await uploadFile(file.raw)
-      versionForm.value.fileUrl = result.fileUrl
-      ElMessage.success('文件上传成功')
+      versionUploading.value = true
+      try {
+        const result = await uploadFile(file.raw)
+        versionForm.value.fileUrl = result.fileUrl
+        ElMessage.success('文件上传成功')
+      } catch (error) {
+        ElMessage.error(error instanceof Error ? error.message : '上传失败')
+      } finally {
+        versionUploading.value = false
+      }
     }
 
     const submitVersion = async () => {
@@ -470,6 +478,7 @@ export default defineComponent({
       appSubmitting,
       archSubmitting,
       versionSubmitting,
+      versionUploading,
       appDialogVisible,
       manageVisible,
       archFormDialogVisible,

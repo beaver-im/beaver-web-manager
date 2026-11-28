@@ -234,9 +234,9 @@ import {
   batchDeleteFileApi,
   deleteFileApi,
   getFileDetailApi,
-  getFileListApi,
-  uploadToLocalApi
+  getFileListApi
 } from "@/api/file"
+import { uploadFile } from "@/utils/upload"
 
 export default defineComponent({
   name: "AssetsFiles",
@@ -388,11 +388,12 @@ export default defineComponent({
         return
       uploading.value = true
       try {
-        const res = await uploadToLocalApi(file.raw)
-        if (res) {
-          ElMessage.success(`上传成功：${res.originalName}`)
-          fetchFileList()
-        }
+        const result = await uploadFile(file.raw)
+        ElMessage.success(`上传成功：${result.originalName}`)
+        fetchFileList()
+      }
+      catch (error) {
+        ElMessage.error(error instanceof Error ? error.message : "上传失败")
       }
       finally {
         uploading.value = false

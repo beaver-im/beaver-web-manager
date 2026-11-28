@@ -19,25 +19,7 @@
  * beaver-manager-header-v1
  */
 
-import BMF from 'browser-md5-file'
 import type { ImageSize } from '@/types/utils/upload'
-
-/**
- * @description: 获取文件的md5
- * @param {File} file
- * @return {*}
- */
-export const getMd5 = (file: File): Promise<string> => {
-  const bmf = new BMF()
-  return new Promise((resolve, reject) => {
-    bmf.md5(file, (err: Error, md5: string) => {
-      if (err) {
-        return reject(err)
-      }
-      resolve(md5)
-    })
-  })
-}
 
 /**
  * @description: 获取图片的宽度和高度
@@ -120,23 +102,6 @@ export const getVideoInfo = (file: File): Promise<{ width: number; height: numbe
 }
 
 /**
- * @description: 判断当前文件的类型
- * @param {string} mimeType
- * @return {string} 'audio' | 'image' | 'video' | 'other'
- */
-export const fileType = (mimeType: string): string => {
-  if (mimeType.includes('audio')) {
-    return 'audio'
-  } else if (mimeType.includes('image')) {
-    return 'image'
-  } else if (mimeType.includes('video')) {
-    return 'video'
-  } else {
-    return 'other'
-  }
-}
-
-/**
  * @description: 获取文件类型（更详细的版本）
  * @param {string} mimeType
  * @return {'audio' | 'image' | 'video' | 'other'}
@@ -150,42 +115,5 @@ export const getFileType = (mimeType: string): 'audio' | 'image' | 'video' | 'ot
     return 'video'
   } else {
     return 'other'
-  }
-}
-
-// 文件信息类型
-interface FileInfo {
-  type: string
-  imageFile?: ImageSize
-  audioFile?: { duration: number }
-  videoFile?: { width: number; height: number; duration: number }
-}
-
-/**
- * @description: 获取文件的完整信息（根据类型返回对应信息）
- * @param {File} file
- * @return {Promise<FileInfo>}
- */
-export const getFileInfo = async (file: File): Promise<FileInfo> => {
-  const fileType = getFileType(file.type)
-
-  switch (fileType) {
-    case 'image': {
-      const imageInfo = await getImageAttribute(file)
-      return { type: fileType, imageFile: imageInfo }
-    }
-
-    case 'audio': {
-      const audioInfo = await getAudioInfo(file)
-      return { type: fileType, audioFile: audioInfo }
-    }
-
-    case 'video': {
-      const videoInfo = await getVideoInfo(file)
-      return { type: fileType, videoFile: videoInfo }
-    }
-
-    default:
-      return { type: fileType }
   }
 }

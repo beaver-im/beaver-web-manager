@@ -20,7 +20,7 @@
  */
 
 import type { AxiosError, AxiosRequestConfig } from "axios"
-import axios from "axios"
+import axios, { AxiosHeaders } from "axios"
 
 /**
  * 统一的响应数据结构
@@ -29,13 +29,6 @@ export interface IResponseSuccessData<T> {
   code: number
   msg: string
   result: T
-}
-
-/**
- * 请求头配置
- */
-export interface HeaderRequest {
-  [key: string]: string | number
 }
 
 /**
@@ -53,15 +46,17 @@ const request = axios.create({
  */
 request.interceptors.request.use(
   (requestConfig) => {
-    // 添加token和其他公共头部
-    const token = localStorage.getItem("token") || ""
-
-    const headers: HeaderRequest = {
-      Token: token, // 对应auth_admin.api中的Token header
-      deviceId: localStorage.getItem("deviceId") || ""
+    // 显式携带 Authorization 的请求使用调用方提供的票，避免把管理员 Token 带给 asset。
+    const headers = AxiosHeaders.from(requestConfig.headers)
+    headers.set("deviceId", localStorage.getItem("deviceId") || "")
+    if (!headers.has("Authorization")) {
+      headers.set("Token", localStorage.getItem("token") || "") // 对应 auth_admin.api 中的 Token header
+    }
+    if (typeof FormData !== "undefined" && requestConfig.data instanceof FormData) {
+      headers.delete("Content-Type")
     }
 
-    requestConfig.headers = Object.assign({}, requestConfig.headers, headers)
+    requestConfig.headers = headers
     return requestConfig
   },
   (error: Error) => {

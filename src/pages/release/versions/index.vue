@@ -146,7 +146,7 @@
             :limit="1"
           >
             <template #trigger>
-              <el-button type="primary">选择文件</el-button>
+              <el-button type="primary" :loading="uploading">选择文件</el-button>
             </template>
             <template #tip>
               <div class="el-upload__tip">
@@ -207,7 +207,7 @@ import {
   getVersionListApi, 
   deleteVersionApi
 } from '@/api/update'
-import { uploadFile } from '@/api/upload'
+import { uploadFile } from '@/utils/upload'
 
 export default defineComponent({
   name: 'VersionManagement',
@@ -219,6 +219,7 @@ export default defineComponent({
     const route = useRoute()
     const router = useRouter()
     const formRef = ref<FormInstance>()
+    const uploading = ref(false)
 
     const state = reactive<IVersionState>({
       loading: false,
@@ -361,9 +362,16 @@ export default defineComponent({
 
     const handleFileChange = async (file: { raw?: File }) => {
       if (!file.raw) return
-      const result = await uploadFile(file.raw)
-      state.form.fileUrl = result.fileUrl
-      ElMessage.success('文件上传成功')
+      uploading.value = true
+      try {
+        const result = await uploadFile(file.raw)
+        state.form.fileUrl = result.fileUrl
+        ElMessage.success('文件上传成功')
+      } catch (error) {
+        ElMessage.error(error instanceof Error ? error.message : '上传失败')
+      } finally {
+        uploading.value = false
+      }
     }
 
     const handleSubmit = async () => {
@@ -418,6 +426,7 @@ export default defineComponent({
     return {
       state,
       formRef,
+      uploading,
       rules,
       getArchitectureName,
       getSelectedAppName,

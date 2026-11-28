@@ -96,14 +96,14 @@ const router = createRouter({
           path: "open",
           children: [
             {
-              path: "developers",
-              name: "开发者",
-              component: () => import("@/pages/open/developers/index.vue")
+              path: "oauth",
+              name: "OAuth 应用",
+              component: () => import("@/pages/open/oauth/index.vue")
             },
             {
-              path: "apps",
-              name: "开放应用",
-              component: () => import("@/pages/open/apps/index.vue")
+              path: "bots",
+              name: "推送机器人",
+              component: () => import("@/pages/open/bots/index.vue")
             },
             {
               path: "workbench",
@@ -111,9 +111,64 @@ const router = createRouter({
               component: () => import("@/pages/open/workbench/index.vue")
             },
             {
-              path: "integrations",
-              name: "机器人集成",
-              component: () => import("@/pages/open/integrations/index.vue")
+              path: "digitals",
+              name: "用户数字伙伴",
+              component: () => import("@/pages/open/digitals/index.vue")
+            }
+          ]
+        },
+        {
+          path: "agent",
+          redirect: "/agent/apps",
+          children: [
+            {
+              path: "apps",
+              name: "场景智能体",
+              component: () => import("@/pages/agent/apps/index.vue")
+            },
+            {
+              path: "apps/detail",
+              name: "智能体详情",
+              component: () => import("@/pages/agent/apps/detail/index.vue"),
+              meta: { activeMenu: "/agent/apps" }
+            },
+            // 知识源创建必须先于 :knowledgeSourceId，否则 create 会被当成 id
+            {
+              path: "apps/:scene/knowledge/create",
+              name: "AgentKnowledgeSourceCreate",
+              component: () => import("@/pages/agent/apps/knowledgeSource/create.vue"),
+              meta: { activeMenu: "/agent/apps" }
+            },
+            {
+              path: "apps/:scene/knowledge/:knowledgeSourceId",
+              name: "AgentKnowledgeSourceDetail",
+              component: () => import("@/pages/agent/apps/knowledgeSource/index.vue"),
+              meta: { activeMenu: "/agent/apps" }
+            },
+            {
+              path: "models",
+              name: "模型",
+              component: () => import("@/pages/agent/models/index.vue")
+            },
+            {
+              path: "tools",
+              name: "技能",
+              component: () => import("@/pages/agent/tools/index.vue")
+            },
+            {
+              path: "mcp",
+              name: "MCP 服务",
+              component: () => import("@/pages/agent/mcp/index.vue")
+            },
+            {
+              path: "digitals",
+              name: "官方数字伙伴",
+              component: () => import("@/pages/agent/digitals/index.vue")
+            },
+            {
+              path: "experts",
+              name: "专家中心",
+              component: () => import("@/pages/agent/experts/index.vue")
             }
           ]
         },
@@ -130,12 +185,12 @@ const router = createRouter({
         },
         {
           path: "data",
-          redirect: "/data/client-log",
+          redirect: "/data/server-log",
           children: [
             {
-              path: "client-log",
+              path: "server-log",
               name: "日志",
-              component: () => import("@/pages/data/clientLog/index.vue")
+              component: () => import("@/pages/data/serverLog/index.vue")
             }
           ]
         },
@@ -160,7 +215,7 @@ const router = createRouter({
                 {
                   path: "packages",
                   name: "表情包合集",
-                  component: () => import("@/pages/assets/emoji-packages/index.vue")
+                  component: () => import("@/pages/assets/emojiPackages/index.vue")
                 }
               ]
             }
@@ -201,7 +256,7 @@ const router = createRouter({
     {
       path: "/error/404",
       name: "404",
-      component: () => import("@/pages/common/error/404.vue")
+      component: () => import("@/pages/common/error/notFound.vue")
     },
     {
       path: "/:pathMatch(.*)*",
@@ -210,7 +265,7 @@ const router = createRouter({
   ]
 })
 
-router.beforeEach((to, from, next) => {
+router.beforeEach((to, _from, next) => {
   const userStore = useUserStore()
   if (to.path === "/login") {
     next()

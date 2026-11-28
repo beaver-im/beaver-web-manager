@@ -222,7 +222,7 @@ import {
   getWorkbenchAppListApi,
   updateWorkbenchAppApi
 } from "@/api/workbench"
-import { uploadFile } from "@/api/upload"
+import { uploadFile } from "@/utils/upload"
 
 const categoryOptions = [
   { label: "默认", value: 0 },
@@ -401,8 +401,8 @@ export default defineComponent({
         previewUrl.value = result.fileUrl
         formRef.value?.validateField("icon")
         ElMessage.success("图标上传成功")
-      } catch {
-        ElMessage.error("图标上传失败")
+      } catch (error) {
+        ElMessage.error(error instanceof Error ? error.message : "图标上传失败")
       } finally {
         uploading.value = false
         if (fileInput.value)
