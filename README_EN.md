@@ -1,15 +1,17 @@
 ﻿# 🦫 Beaver Manager - Beaver IM Admin System
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-2.1.0-blue.svg)](VERSION)
+[![Version](https://img.shields.io/badge/version-3.0.4-blue.svg)](VERSION)
 [![Vue](https://img.shields.io/badge/Vue-3.x-brightgreen.svg)](https://vuejs.org/)
 [![Element Plus](https://img.shields.io/badge/Element%20Plus-2.x-blue.svg)](https://element-plus.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
 [![QQ Groups](https://img.shields.io/badge/QQ_Groups-1013328597%2B-blue.svg)](https://qm.qq.com/q/82rbf7QBzO)
 
-> **Admin web UI for Beaver IM** - Built with Vue 3 + Element Plus + TypeScript, connects to beaver-server admin APIs for user management, message review, release publishing, and system configuration
+> **Admin web UI for Beaver IM** - Built with Vue 3 + Element Plus + TypeScript, connecting to `beaver-server-backend` (`backend_admin`) and core APIs for user management, message auditing, release publishing, and log queries.
+>
+> **Optional Add-On Console**: Works alongside the optional `beaver-server-backend` service; core [beaver-server](https://github.com/beaver-im/beaver-server) and clients operate as a self-contained IM closed loop without it.
 
-**Current Version: [2.1.0](VERSION)** (see [`VERSION`](VERSION) at repository root)
+**Current Version: [3.0.4](VERSION)** (see [`VERSION`](VERSION) at repository root)
 
 [English](README_EN.md) | [中文](README.md)
 
@@ -53,14 +55,20 @@
 
 ## 🔗 Related Projects
 
-| Project | Repository | Description |
-|---------|------------|-------------|
-| **beaver-server** | [GitHub](https://github.com/wsrh8888/beaver-server) \| [Gitee](https://gitee.com/dawwdadfrf/beaver-server) | Backend microservices |
-| **beaver-flutter** | [GitHub](https://github.com/wsrh8888/beaver-flutter) \| [Gitee](https://gitee.com/dawwdadfrf/beaver-flutter) | Mobile (Flutter, recommended) |
-| **beaver-desktop** | [GitHub](https://github.com/wsrh8888/beaver-desktop) \| [Gitee](https://gitee.com/dawwdadfrf/beaver-desktop) | Desktop (Electron) |
-| **beaver-manager** | [GitHub](https://github.com/wsrh8888/beaver-manager) \| [Gitee](https://gitee.com/dawwdadfrf/beaver-manager) | Admin management system (this repo) |
-| **beaver-open** | [GitHub](https://github.com/wsrh8888/beaver-open) \| [Gitee](https://gitee.com/dawwdadfrf/beaver-open) | Open platform |
-| **beaver-oauth** | [GitHub](https://github.com/wsrh8888/beaver-oauth) \| [Gitee](https://gitee.com/dawwdadfrf/beaver-oauth) | OAuth authorization |
+All repositories live under the GitHub `beaver-im` organization. **Core clients and `beaver-server` form a complete IM closed loop**; `beaver-server-package/` and `beaver-desktop-package/` are **independent, optional value-added services / capability packs**.
+
+| Group | Project | Repository | Description |
+|-------|---------|------------|-------------|
+| **Core Loop** | beaver-server | [GitHub](https://github.com/beaver-im/beaver-server) | Core backend microservices (self-contained closed loop) |
+| | beaver-flutter | [GitHub](https://github.com/beaver-im/beaver-flutter) | Mobile (Flutter, recommended) |
+| | beaver-desktop | [GitHub](https://github.com/beaver-im/beaver-desktop) | Desktop core (Electron) |
+| **Portals / SDK / Docs** | beaver-manager | [GitHub](https://github.com/beaver-im/beaver-manager) | Admin management system (this repo) |
+| | beaver-open | [GitHub](https://github.com/beaver-im/beaver-open) | Open platform web portal |
+| | beaver-oauth | [GitHub](https://github.com/beaver-im/beaver-oauth) | OAuth authorization portal |
+| | beaver-sdk | [GitHub](https://github.com/beaver-im/beaver-sdk) | JS SDK & OpenClaw adapter |
+| | beaver-docs | [GitHub](https://github.com/beaver-im/beaver-docs) | Official documentation site |
+| **Paired Server Add-on** | beaver-server-backend | [GitHub](https://github.com/beaver-im/beaver-server-backend) | Admin APIs (`backend_admin`, optional) |
+| **Other Server Add-ons** | beaver-server-package | [ai](https://github.com/beaver-im/beaver-server-ai) · [call](https://github.com/beaver-im/beaver-server-call) · [observability](https://github.com/beaver-im/beaver-server-observability) · [online](https://github.com/beaver-im/beaver-server-online) · [open](https://github.com/beaver-im/beaver-server-open) · [social](https://github.com/beaver-im/beaver-server-social) | Optional standalone services (core IM works without them) |
 ## 📚 Documentation & Help
 
 - 📖 **Detailed Documentation**: [Beaver IM Docs](https://wsrh8888.github.io/beaver-docs/manager/)
@@ -99,4 +107,4 @@ Contact: [751135385@qq.com](mailto:751135385@qq.com)
 
 ## ⭐ Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=wsrh8888/beaver-manager&type=Date)](https://star-history.com/#wsrh8888/beaver-manager&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=beaver-im/beaver-manager&type=Date)](https://star-history.com/#beaver-im/beaver-manager&Date)

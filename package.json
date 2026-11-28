@@ -1,7 +1,7 @@
 {
   "name": "beaver-manager",
   "type": "module",
-  "version": "2.1.0",
+  "version": "3.0.4",
   "private": true,
   "scripts": {
     "dev": "vite serve --mode=dev",
