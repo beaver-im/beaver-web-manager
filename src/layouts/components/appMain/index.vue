@@ -37,7 +37,7 @@ export default defineComponent({
 .app-main {
   flex: 1;
   overflow: auto;
-  padding: var(--bm-space-4);
-  background-color: var(--bm-fill);
+  padding: 20px;
+  background-color: #f5f5f5;
 }
 </style>
