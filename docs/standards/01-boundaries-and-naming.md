@@ -24,7 +24,7 @@
 | 对象 | 约束 | 正例 | 反例 |
 | --- | --- | --- | --- |
 | Vue 文件 | 小写开头，多词小驼峰；`index.vue` 可作目录入口 | `formCard.vue`、`knowledgeTab.vue`、`index.vue` | `FormCard.vue`、`form-card.vue` |
-| 普通 TS 文件 | 小驼峰 | `knowledgeSource.ts`、`logUtils.ts` | `KnowledgeSource.ts`、`log-utils.ts` |
+| 普通 TS 文件 | 小驼峰 | `knowledgeSource.ts`、`conversation.ts` | `KnowledgeSource.ts`、`log-utils.ts` |
 | 目录 | 小驼峰 | `knowledgeSource/`、`emojiPackages/`、`navigationBar/` | `knowledge-source/`、`emoji-packages/` |
 | 图片/SVG 资源 | 小驼峰 | `segmentSpark.svg`、`handDownLeft.png` | `segment-spark.svg`、`hand-down-left.png` |
 | 文档文件 | 小驼峰 | `readme.md` | `README.md`（根级项目说明除外） |

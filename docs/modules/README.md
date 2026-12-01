@@ -7,7 +7,7 @@
 | 智能体、专家、模型、工具、知识源 | [Agent 控制台](agent-console.md) | `getAgentListApi`、`configDetail`、`knowledgeSource` |
 | 用户、好友、群、消息、表情、圈子、动态、审计 | [用户与合规](user-compliance.md) | `getUserListApi`、`getChatMessageListApi`、`moderation` |
 | 机器人、数字伙伴、OAuth、工作台 | [开放平台](open-platform.md) | `getOpenBotListApi`、`digital`、`oauth` |
-| 工作台、数据日志、文件、系统权限、发布 | [运营与平台](platform-ops.md) | `getDashboardOverviewApi`、`queryLogsApi`、`releasePolicy` |
+| 工作台、文件、系统权限、发布 | [运营与平台](platform-ops.md) | `getDashboardOverviewApi`、`releasePolicy` |
 
 方法：文件名/符号精确检索 → 定点读源码 → 追到必要调用方与契约 → 验证。
 可用工具自带检索；不要用 `node_modules`、`dist`、日志、缓存的重复文本当实现。

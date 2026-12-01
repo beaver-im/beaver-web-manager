@@ -172,17 +172,17 @@ Please include the following information in your report:
 ## 📚 Security Resources
 
 ### Documentation
-- [Security Architecture](https://wsrh8888.github.io/beaver-docs/security/)
-- [Vue.js Security Guide](https://wsrh8888.github.io/beaver-docs/security/vue)
-- [Web Application Security Best Practices](https://wsrh8888.github.io/beaver-docs/security/web)
+- [Security Architecture](https://beaver-im.github.io/beaver-docs/security/)
+- [Vue.js Security Guide](https://beaver-im.github.io/beaver-docs/security/vue)
+- [Web Application Security Best Practices](https://beaver-im.github.io/beaver-docs/security/web)
 
 ### Tools
 - [Security Scanner](https://github.com/wsrh8888/beaver-security-tools)
 - [Vulnerability Database](https://github.com/wsrh8888/beaver-vulndb)
 
 ### Training
-- [Security Best Practices](https://wsrh8888.github.io/beaver-docs/security/best-practices)
-- [Web Developer Security Guide](https://wsrh8888.github.io/beaver-docs/security/web-developer-guide)
+- [Security Best Practices](https://beaver-im.github.io/beaver-docs/security/best-practices)
+- [Web Developer Security Guide](https://beaver-im.github.io/beaver-docs/security/web-developer-guide)
 
 ## 🏆 Security Acknowledgments
 

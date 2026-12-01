@@ -2,7 +2,7 @@
   Copyright (c) 2024-2026 Beaver IM Team
   SPDX-License-Identifier: MIT
   Project: beaver-manager
-  https://github.com/wsrh8888/beaver-manager
+  https://github.com/beaver-im/beaver-web-manager
 
   专家中心管理页：列官方/自建专家，编辑基础信息与编排（提示词/开场问题）。
   走 backend expert_* → AI console *_expert，底层是 Agent 表，编排唯一真相源是 config_detail。

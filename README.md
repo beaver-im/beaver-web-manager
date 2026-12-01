@@ -7,7 +7,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
 [![QQ群](https://img.shields.io/badge/QQ群-1013328597%2B-blue.svg)](https://qm.qq.com/q/82rbf7QBzO)
 
-海狸 IM 的后台管理 Web 端，基于 Vue 3 + Element Plus + TypeScript 开发，对接 `beaver-server-backend`（`backend_admin`）及核心服务，供运营与管理员进行用户管理、消息审计、版本发布与日志运维。
+海狸 IM 的后台管理 Web 端，基于 Vue 3 + Element Plus + TypeScript 开发，对接 `beaver-server-backend`（`backend_admin`）及核心服务，供运营与管理员进行用户管理、消息审计与版本发布。
 
 独立可选配套系统：本系统搭配可选增值服务 [beaver-server-backend](https://github.com/beaver-im/beaver-server-backend) 使用；核心仓 [beaver-server](https://github.com/beaver-im/beaver-server) 与客户端自身即可形成完整 IM 闭环。
 
@@ -25,7 +25,6 @@
 - **客服反馈**：用户意见与问题受理
 - **产品与开放**：开发者审核、开放应用、机器人 / Webhook 集成
 - **版本发布**：应用管理、架构配置、安装包与发布策略
-- **客户端日志**：按 Logstore 查询客户端上报日志，支持时间范围与检索
 - **资源管理**：文件存储、表情包与表情素材
 - **系统管理**：角色权限、管理员、WebSocket 连接监控
 
@@ -53,11 +52,6 @@
 <div align="center">
   <img src="./static/manager/版本发布-版本管理.png" width="360" alt="版本发布"/>
   <img src="./static/manager/版本管理.png" width="360" alt="版本管理"/>
-</div>
-
-### 客户端日志
-<div align="center">
-  <img src="./static/manager/日志模块.png" width="720" alt="客户端日志"/>
 </div>
 
 ### 资源管理
@@ -95,7 +89,7 @@
 
 ## 文档与帮助
 
-- **详细文档**：[Beaver IM 文档](https://wsrh8888.github.io/beaver-docs/manager/)
+- **详细文档**：[Beaver IM 文档](https://beaver-im.github.io/beaver-docs/manager/)
 - **视频教程**：[B站教程](https://www.bilibili.com/video/BV1HrrKYeEB4/)
 - **QQ群**：
   - [1013328597](https://qm.qq.com/q/82rbf7QBzO) - 群一
@@ -126,7 +120,7 @@
 - 无论是否付费，不得删除或篡改 `LICENSE`
 
 完整免责与署名要求：[LEGAL.md](LEGAL.md)<br>
-商业授权产品线与报价：[版权与商业授权](https://wsrh8888.github.io/beaver-docs/community/license.html)<br>
+商业授权产品线与报价：[版权与商业授权](https://beaver-im.github.io/beaver-docs/community/license.html)<br>
 联系：[751135385@qq.com](mailto:751135385@qq.com)
 
 ## Star 历史

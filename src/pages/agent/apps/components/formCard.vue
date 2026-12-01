@@ -2,7 +2,7 @@
   Copyright (c) 2024-2026 Beaver IM Team
   SPDX-License-Identifier: MIT
   Project: beaver-manager
-  https://github.com/wsrh8888/beaver-manager
+  https://github.com/beaver-im/beaver-web-manager
 
   分区卡片：标题 + 说明 + 内容 + 可选 footer，宽度吃满容器。
   与控制台（beaver-open）的 FormCard 保持同一套结构与间距，配色改用 element-plus 变量。

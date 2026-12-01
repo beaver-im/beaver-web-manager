@@ -2,7 +2,7 @@
   Copyright (c) 2024-2026 Beaver IM Team
   SPDX-License-Identifier: MIT
   Project: beaver-manager
-  https://github.com/wsrh8888/beaver-manager
+  https://github.com/beaver-im/beaver-web-manager
 
   编排分区：提示词 / 变量 / 对话开场 三张分区卡片。
   没有「保存」按钮——改动停顿 1 秒后静默落库，失败才提示（与控制台 beaver-open 一致）。

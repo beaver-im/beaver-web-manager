@@ -2,7 +2,7 @@
   Copyright (c) 2024-2026 Beaver IM Team
   SPDX-License-Identifier: MIT
   Project: beaver-manager
-  https://github.com/wsrh8888/beaver-manager
+  https://github.com/beaver-im/beaver-web-manager
 
   详情分区导航（下划线样式），与控制台（beaver-open）的 TabNav 一致。
   禁用态用于「当前编排方式不支持该分区」的场景。

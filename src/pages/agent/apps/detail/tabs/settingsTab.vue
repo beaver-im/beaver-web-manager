@@ -2,7 +2,7 @@
   Copyright (c) 2024-2026 Beaver IM Team
   SPDX-License-Identifier: MIT
   Project: beaver-manager
-  https://github.com/wsrh8888/beaver-manager
+  https://github.com/beaver-im/beaver-web-manager
 
   设置分区：名称 / 场景 / 运行状态。
   场景是平台固定枚举，不可改也不可删；能改的是展示名称与启停状态，保存放卡片 footer（与 open 控制台一致）。
