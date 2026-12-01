@@ -5,7 +5,7 @@
   https://github.com/beaver-im/beaver-web-manager
 
   编排分区：提示词 / 变量 / 对话开场 三张分区卡片。
-  没有「保存」按钮——改动停顿 1 秒后静默落库，失败才提示（与控制台 beaver-open 一致）。
+  保存策略与其他分区一致：底部动作条「保存」按钮显式落库，不再静默自动保存。
   编排唯一真相源是 Agent.config_detail（type=1 prompt），内部键 snake_case 原样透传。
   模型与工具/MCP 绑定不属于 Agent 编排，已从此页移除。
 -->
@@ -111,6 +111,11 @@
       </el-form>
     </FormCard>
 
+    <!-- 底部动作条：四个分区统一显式保存 -->
+    <div class="orch-actions">
+      <span v-if="dirty" class="orch-actions__hint">有未保存的改动</span>
+      <el-button type="primary" :loading="saving" @click="submit">保存</el-button>
+    </div>
   </div>
 </template>
 
@@ -132,9 +137,6 @@ import {
   type IPromptVariable
 } from "./shared"
 
-/** 自动保存的停顿：够用户打完一段字，又不至于离开页面还没落库 */
-const AUTOSAVE_DELAY = 1000
-
 export default defineComponent({
   name: "OrchestrationTab",
   components: { Plus, FormCard, IdTagsEditor },
@@ -144,6 +146,7 @@ export default defineComponent({
   setup(props) {
     const loading = ref(false)
     const saving = ref(false)
+    const dirty = ref(false)
     const currentApp = ref<IAgentInfo | null>(null)
 
     const form = reactive({
@@ -152,11 +155,6 @@ export default defineComponent({
     })
     const openingQuestions = ref<string[]>([])
     const vars = ref<IPromptVariable[]>([])
-
-    /** 加载期间要抑制自动保存，否则刚读回来的值会被当成用户改动再写一遍 */
-    const armed = ref(false)
-    const dirty = ref(false)
-    let timer: ReturnType<typeof setTimeout> | undefined
 
     const variableOptions = computed(() => vars.value.filter((item) => item.name.trim()))
     /** 模板里展示字面量占位符，例如 {{order_id}}；放方法里避免裸花括号被编译器误判 */
@@ -182,11 +180,9 @@ export default defineComponent({
           openingQuestions.value = []
           vars.value = []
         }
+        dirty.value = false
       } finally {
         loading.value = false
-        // 等赋值触发的 watch 全部跑完再解锁，避免读回来的值被立即回写
-        await nextTick()
-        armed.value = true
       }
     }
 
@@ -243,37 +239,25 @@ export default defineComponent({
       }
     }
 
-    const flush = async () => {
-      if (!armed.value || loading.value || !dirty.value) return
-      // 上一次还没写完就再等一轮，避免两个请求交叉覆盖
-      if (saving.value) {
-        schedule()
-        return
-      }
-      dirty.value = false
+    const submit = async () => {
+      if (saving.value) return
       saving.value = true
       try {
         await saveAgent()
+        dirty.value = false
+        ElMessage.success("编排已保存")
       } catch (err) {
-        // 失败保留脏标记，下次改动会重试；同时明确告诉用户没存上
-        dirty.value = true
         ElMessage.error(errorMessage(err, "保存失败"))
       } finally {
         saving.value = false
       }
     }
 
-    const schedule = () => {
-      if (!armed.value) return
-      if (timer) clearTimeout(timer)
-      timer = setTimeout(() => void flush(), AUTOSAVE_DELAY)
-    }
-
+    // 只标记脏状态，不再静默落库
     watch(
       () => [form.systemPrompt, form.openingMessage],
       () => {
         dirty.value = true
-        schedule()
       }
     )
 
@@ -281,7 +265,6 @@ export default defineComponent({
       [openingQuestions, vars],
       () => {
         dirty.value = true
-        schedule()
       },
       { deep: true }
     )
@@ -306,16 +289,10 @@ export default defineComponent({
 
     onMounted(loadData)
 
-    // 切换场景/离开分区时把没落库的改动补一次，避免「打完字就点走」丢内容
-    onBeforeUnmount(() => {
-      if (timer) clearTimeout(timer)
-      if (!armed.value || loading.value || !dirty.value) return
-      dirty.value = false
-      void saveAgent().catch(() => undefined)
-    })
-
     return {
       loading,
+      saving,
+      dirty,
       form,
       openingQuestions,
       vars,
@@ -323,7 +300,8 @@ export default defineComponent({
       varToken,
       addVariable,
       removeVariable,
-      insertVariable
+      insertVariable,
+      submit
     }
   }
 })
@@ -391,6 +369,22 @@ export default defineComponent({
   &--required {
     width: 64px;
     align-items: flex-start;
+  }
+}
+
+.orch-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 12px 20px;
+  background: var(--el-fill-color-lighter);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 12px;
+
+  &__hint {
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
   }
 }
 
