@@ -1,0 +1,23 @@
+:root {
+  --bm-color-primary: #409eff;
+  --bm-color-danger: #f56c6c;
+  --bm-color-success: #67c23a;
+  --bm-color-warning: #e6a23c;
+  --bm-text-1: #303133;
+  --bm-text-2: #606266;
+  --bm-text-3: #909399;
+  --bm-border: #ebeef5;
+  --bm-fill: #f5f7fa;
+  --bm-sidebar-bg: #304156;
+  --bm-sidebar-text: #bfcbd9;
+  --bm-space-1: 4px;
+  --bm-space-2: 8px;
+  --bm-space-3: 12px;
+  --bm-space-4: 16px;
+  --bm-radius-md: 8px;
+  --bm-row-h: 48px;
+
+  /* 布局层原有深色配色，抽成变量后 sidebar / navbar 不再写死色值。 */
+  --bm-sidebar-hover: #263445;
+  --bm-color-white: #ffffff;
+}

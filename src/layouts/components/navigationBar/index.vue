@@ -22,10 +22,31 @@
 <template>
   <div class="navigation-bar">
     <div class="left-menu">
-      <span class="title">海狸IM 后台管理</span>
+      <el-button
+        class="collapse-btn"
+        text
+        :icon="collapseIcon"
+        :aria-label="appStore.sidebarCollapsed ? '展开侧栏' : '收起侧栏'"
+        @click="appStore.toggleSidebar()"
+      />
+      <el-breadcrumb separator="/" class="breadcrumb">
+        <el-breadcrumb-item v-for="(item, index) in breadcrumb" :key="`${index}-${item}`">
+          {{ item }}
+        </el-breadcrumb-item>
+      </el-breadcrumb>
     </div>
 
+    <button class="search-trigger" type="button" @click="openCommand">
+      <el-icon><Search /></el-icon>
+      <span class="search-text">搜索功能 / 用户…</span>
+      <span class="search-key">Ctrl K</span>
+    </button>
+
     <div class="right-menu">
+      <el-badge :value="1" :max="99" class="notice-badge">
+        <el-button class="notice-btn" text :icon="Bell" aria-label="通知" />
+      </el-badge>
+
       <el-dropdown>
         <div class="user-info">
           <el-avatar :icon="UserFilled" :size="30" />
@@ -33,9 +54,7 @@
         </div>
         <template #dropdown>
           <el-dropdown-menu>
-            <el-dropdown-item @click="logout">
-              退出登录
-            </el-dropdown-item>
+            <el-dropdown-item @click="logout">退出登录</el-dropdown-item>
           </el-dropdown-menu>
         </template>
       </el-dropdown>
@@ -44,23 +63,54 @@
 </template>
 
 <script lang="ts">
-import { useRouter } from "vue-router"
-import { UserFilled } from "@element-plus/icons-vue"
+import { Bell, Expand, Fold, Search, UserFilled } from "@element-plus/icons-vue"
+import { ElBadge, ElBreadcrumb, ElBreadcrumbItem } from "element-plus"
+import { useRoute, useRouter } from "vue-router"
+import { useAppStore } from "@/pinia/app/app"
 import { useUserStore } from "@/pinia/user/user"
 
 export default defineComponent({
-  setup() {
+  name: "NavigationBar",
+  components: {
+    ElBadge,
+    ElBreadcrumb,
+    ElBreadcrumbItem
+  },
+  emits: ["open-command"],
+  setup(_props, { emit }) {
+    const route = useRoute()
     const router = useRouter()
+    const appStore = useAppStore()
     const userStore = useUserStore()
 
-    const logout = () => {
+    const breadcrumb = computed<string[]>(() => {
+      const meta = route.meta
+      if (Array.isArray(meta.breadcrumb) && meta.breadcrumb.length > 0) {
+        return meta.breadcrumb as string[]
+      }
+      return typeof meta.title === "string" ? [meta.title] : []
+    })
+
+    const collapseIcon = computed(() => (appStore.sidebarCollapsed ? Expand : Fold))
+
+    const openCommand = (): void => {
+      emit("open-command")
+    }
+
+    const logout = (): void => {
       userStore.logout()
-      router.push("/login")
+      void router.push("/login")
     }
 
     return {
+      Bell,
+      Search,
       UserFilled,
+      appStore,
       userStore,
+      breadcrumb,
+      collapseIcon,
+      openCommand,
       logout
     }
   }
@@ -70,43 +120,104 @@ export default defineComponent({
 <style lang="less" scoped>
 .navigation-bar {
   height: 50px;
-  padding: 0 20px;
+  padding: 0 var(--bm-space-4);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: #ffffff;
-  border-bottom: 1px solid #e8e8e8;
+  gap: var(--bm-space-4);
+  background-color: var(--bm-color-white);
+  border-bottom: 1px solid var(--bm-border);
+  box-sizing: border-box;
 
   .left-menu {
-    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--bm-space-3);
+    min-width: 0;
+    flex: 1;
 
-    .title {
+    .collapse-btn {
+      flex-shrink: 0;
       font-size: 18px;
-      font-weight: 500;
-      color: #333333;
+    }
+
+    .breadcrumb {
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+  }
+
+  .search-trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--bm-space-2);
+    height: 32px;
+    padding: 0 var(--bm-space-3);
+    border: 1px solid var(--bm-border);
+    border-radius: var(--bm-radius-md);
+    background-color: var(--bm-fill);
+    color: var(--bm-text-3);
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 1;
+
+    &:hover {
+      border-color: var(--bm-color-primary);
+      color: var(--bm-text-2);
+    }
+
+    .search-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .search-key {
+      margin-left: var(--bm-space-3);
+      padding: 0 var(--bm-space-1);
+      border: 1px solid var(--bm-border);
+      border-radius: 4px;
+      background-color: var(--bm-color-white);
+      font-size: 11px;
+      color: var(--bm-text-3);
     }
   }
 
   .right-menu {
+    display: flex;
+    align-items: center;
+    gap: var(--bm-space-3);
+    flex: 1;
+    justify-content: flex-end;
     flex-shrink: 0;
+
+    .notice-badge {
+      display: flex;
+      align-items: center;
+    }
+
+    .notice-btn {
+      font-size: 18px;
+    }
 
     .user-info {
       display: flex;
       align-items: center;
       cursor: pointer;
-      padding: 5px 10px;
-      border-radius: 4px;
+      padding: 5px var(--bm-space-2);
+      border-radius: var(--bm-radius-md);
       transition: background-color 0.3s;
 
       .username {
-        margin-left: 8px;
+        margin-left: var(--bm-space-2);
         font-size: 14px;
-        color: #333333;
+        color: var(--bm-text-1);
       }
     }
 
     .user-info:hover {
-      background-color: #f5f5f5;
+      background-color: var(--bm-fill);
     }
   }
 }

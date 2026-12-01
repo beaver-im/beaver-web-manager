@@ -25,7 +25,7 @@
       <router-link to="/" class="logo-link">
         <div class="logo-content">
           <img src="@/assets/images/common/logo.png" alt="logo" class="logo-img" />
-          <span class="logo-text">海狸IM</span>
+          <span v-show="!appStore.sidebarCollapsed" class="logo-text">海狸IM</span>
         </div>
       </router-link>
     </div>
@@ -33,60 +33,36 @@
     <el-scrollbar>
       <el-menu
         :default-active="activeMenu"
+        :collapse="appStore.sidebarCollapsed"
         mode="vertical"
-        background-color="#304156"
-        text-color="#bfcbd9"
-        active-text-color="#fff"
+        background-color="var(--bm-sidebar-bg)"
+        text-color="var(--bm-sidebar-text)"
+        active-text-color="var(--bm-color-white)"
       >
-        <template v-for="item in menuItems">
-          <el-sub-menu
-            v-if="hasChildren(item)"
-            :key="`sub-${item.path}`"
-            :index="item.path"
-          >
+        <template v-for="group in menuGroups" :key="group.id">
+          <el-sub-menu v-if="group.children.length > 1" :index="group.id">
             <template #title>
-              <el-icon><component :is="item.icon" /></el-icon>
-              <span>{{ item.title }}</span>
+              <el-icon><component :is="group.icon" /></el-icon>
+              <span>{{ group.title }}</span>
             </template>
-            <template v-for="child in item.children">
-              <el-sub-menu
-                v-if="hasChildren(child)"
-                :key="`sub-${child.path}`"
-                :index="child.path"
-              >
-                <template #title>
-                  <el-icon><component :is="child.icon" /></el-icon>
-                  <span>{{ child.title }}</span>
-                </template>
-                <el-menu-item
-                  v-for="grand in child.children"
-                  :key="grand.path"
-                  :index="grand.path"
-                  @click="handleMenuClick(grand.path)"
-                >
-                  <el-icon><component :is="grand.icon" /></el-icon>
-                  <span>{{ grand.title }}</span>
-                </el-menu-item>
-              </el-sub-menu>
-              <el-menu-item
-                v-else
-                :key="`item-${child.path}`"
-                :index="child.path"
-                @click="handleMenuClick(child.path)"
-              >
-                <el-icon><component :is="child.icon" /></el-icon>
-                <span>{{ child.title }}</span>
-              </el-menu-item>
-            </template>
+            <el-menu-item
+              v-for="page in group.children"
+              :key="page.id"
+              :index="page.path"
+              @click="handleMenuClick(page.path)"
+            >
+              <el-icon v-if="page.icon"><component :is="page.icon" /></el-icon>
+              <span>{{ page.title }}</span>
+            </el-menu-item>
           </el-sub-menu>
+
           <el-menu-item
             v-else
-            :key="`item-${item.path}`"
-            :index="item.path"
-            @click="handleMenuClick(item.path)"
+            :index="firstPath(group)"
+            @click="handleMenuClick(firstPath(group))"
           >
-            <el-icon><component :is="item.icon" /></el-icon>
-            <span>{{ item.title }}</span>
+            <el-icon><component :is="group.icon" /></el-icon>
+            <span>{{ group.title }}</span>
           </el-menu-item>
         </template>
       </el-menu>
@@ -95,18 +71,50 @@
 </template>
 
 <script lang="ts">
-import { computed,  ref } from "vue"
 import { useRoute, useRouter } from "vue-router"
-import type { MenuItem } from "@/config/menu"
-import { menuConfig } from "@/config/menu"
+import type { AppDomainId } from "@/config/routes"
+import { appDomains, appRoutes } from "@/config/routes"
+import { useAppStore } from "@/pinia/app/app"
+
+interface SidebarPage {
+  id: string
+  path: string
+  title: string
+  icon?: string
+}
+
+interface SidebarGroup {
+  id: AppDomainId
+  title: string
+  icon: string
+  children: SidebarPage[]
+}
 
 export default defineComponent({
+  name: "Sidebar",
   setup() {
     const route = useRoute()
     const router = useRouter()
-    const menuItems = ref(menuConfig)
+    const appStore = useAppStore()
 
-    const hasChildren = (item: MenuItem) => Boolean(item.children && item.children.length)
+    // 一级=业务域，二级=页面；隐藏详情页不进菜单。
+    const menuGroups = computed<SidebarGroup[]>(() =>
+      appDomains
+        .map((domain) => ({
+          id: domain.id,
+          title: domain.title,
+          icon: domain.icon,
+          children: appRoutes
+            .filter((item) => item.domain === domain.id && !item.hidden)
+            .map((item) => ({
+              id: item.id,
+              path: item.path,
+              title: item.title,
+              icon: item.icon
+            }))
+        }))
+        .filter((group) => group.children.length > 0)
+    )
 
     const activeMenu = computed(() => {
       if (typeof route.meta.activeMenu === "string") {
@@ -115,14 +123,19 @@ export default defineComponent({
       return route.path
     })
 
-    const handleMenuClick = (path: string) => {
-      router.push(path)
+    const firstPath = (group: SidebarGroup): string => group.children[0]?.path ?? ""
+
+    const handleMenuClick = (path: string): void => {
+      if (path) {
+        void router.push(path)
+      }
     }
 
     return {
-      menuItems,
-      hasChildren,
+      appStore,
+      menuGroups,
       activeMenu,
+      firstPath,
       handleMenuClick
     }
   }
@@ -138,7 +151,8 @@ export default defineComponent({
   .logo-container {
     height: 60px;
     padding: 10px;
-    border-bottom: 1px solid #263445;
+    border-bottom: 1px solid var(--bm-sidebar-hover);
+    box-sizing: border-box;
 
     .logo-link {
       display: block;
@@ -154,16 +168,17 @@ export default defineComponent({
         .logo-img {
           width: 32px;
           height: 32px;
-          margin-right: 8px;
-          border-radius: 8px;
-          background: #ffffff;
+          margin-right: var(--bm-space-2);
+          border-radius: var(--bm-radius-md);
+          background: var(--bm-color-white);
           object-fit: cover;
         }
 
         .logo-text {
           font-size: 16px;
           font-weight: 500;
-          color: #ffffff;
+          color: var(--bm-color-white);
+          white-space: nowrap;
         }
       }
     }
@@ -184,26 +199,26 @@ export default defineComponent({
     width: 100%;
 
     :deep(.el-icon) {
-      margin-right: 8px;
+      margin-right: var(--bm-space-2);
       width: 16px;
       height: 16px;
     }
 
     :deep(.el-menu-item),
     :deep(.el-sub-menu__title) {
-      height: 50px;
-      line-height: 50px;
+      height: var(--bm-row-h);
+      line-height: var(--bm-row-h);
     }
 
     :deep(.el-menu-item:hover),
     :deep(.el-sub-menu__title:hover) {
-      background-color: #263445 !important;
-      color: #ffffff !important;
+      background-color: var(--bm-sidebar-hover) !important;
+      color: var(--bm-color-white) !important;
     }
 
     :deep(.el-menu-item.is-active) {
-      background-color: #409eff !important;
-      color: #ffffff !important;
+      background-color: var(--bm-color-primary) !important;
+      color: var(--bm-color-white) !important;
     }
 
     :deep(.el-menu-item.is-active::before) {
@@ -213,20 +228,20 @@ export default defineComponent({
       top: 0;
       width: 4px;
       height: 100%;
-      background-color: #ffffff;
+      background-color: var(--bm-color-white);
     }
 
     :deep(.el-menu-item.is-active .el-icon) {
-      color: #ffffff !important;
+      color: var(--bm-color-white) !important;
     }
 
     :deep(.el-sub-menu .el-menu-item.is-active) {
-      background-color: #409eff !important;
-      color: #ffffff !important;
+      background-color: var(--bm-color-primary) !important;
+      color: var(--bm-color-white) !important;
     }
 
     :deep(.el-sub-menu .el-menu-item.is-active .el-icon) {
-      color: #ffffff !important;
+      color: var(--bm-color-white) !important;
     }
   }
 }
