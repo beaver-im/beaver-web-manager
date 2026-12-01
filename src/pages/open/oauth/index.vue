@@ -20,138 +20,210 @@
 -->
 
 <template>
-  <div class="open-oauth">
-    <div class="open-oauth-header">
-      <h2 class="open-oauth-title">OAuth 应用</h2>
-      <p class="open-oauth-hint">
-        开发者主动接入的第三方应用，用海狸账号登录换取 Token。后台只做检索与启停，密钥、回调与权限范围由开发者在开放平台控制台维护
-      </p>
-    </div>
-
-    <el-form :inline="true" class="open-oauth-form">
-      <el-form-item label="关键词">
-        <el-input v-model="searchForm.keyword" placeholder="应用名 / 描述" clearable style="width: 180px" @keyup.enter="handleSearch" />
-      </el-form-item>
-      <el-form-item label="OAuthID">
-        <el-input v-model="searchForm.oauthId" placeholder="精确匹配" clearable style="width: 180px" @keyup.enter="handleSearch" />
-      </el-form-item>
-      <el-form-item label="所有者">
-        <el-input v-model="searchForm.ownerUserId" placeholder="用户 ID" clearable style="width: 160px" @keyup.enter="handleSearch" />
-      </el-form-item>
-      <el-form-item label="状态">
-        <el-select v-model="searchForm.status" style="width: 110px">
-          <el-option label="全部" :value="-1" />
-          <el-option label="启用" :value="1" />
-          <el-option label="禁用" :value="0" />
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" :loading="loading" @click="handleSearch">搜索</el-button>
-        <el-button @click="handleReset">重置</el-button>
-      </el-form-item>
-    </el-form>
-
-    <div class="open-oauth-toolbar">
-      <el-button type="danger" plain :disabled="!selectedIds.length" @click="batchStatus(0)">批量禁用</el-button>
-      <el-button type="success" plain :disabled="!selectedIds.length" @click="batchStatus(1)">批量启用</el-button>
-      <span class="open-oauth-toolbar-tip">共 {{ pagination.total }} 个应用</span>
-    </div>
-
-    <el-table v-loading="loading" :data="list" border stripe @selection-change="onSelectionChange">
-      <el-table-column type="selection" width="46" />
-      <el-table-column label="应用" min-width="200">
-        <template #default="{ row }">
-          <div class="app-cell">
-            <el-avatar :size="28" :src="row.icon">{{ (row.name || "?").slice(0, 1) }}</el-avatar>
-            <div class="app-cell-text">
-              <div class="app-cell-name">{{ row.name }}</div>
-              <div class="app-cell-desc">{{ row.description || "暂无描述" }}</div>
-            </div>
-          </div>
-        </template>
-      </el-table-column>
-      <el-table-column prop="oauthId" label="OAuthID" min-width="170" show-overflow-tooltip />
-      <el-table-column label="所有者" width="150">
-        <template #default="{ row }">
-          <el-link v-if="row.ownerUserId" type="primary" :underline="false" @click="goUser(row.ownerUserId)">
-            {{ row.ownerUserName || row.ownerUserId }}
-          </el-link>
-          <span v-else>-</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="状态" width="90">
-        <template #default="{ row }">
-          <el-tag :type="(OPEN_ENABLE_STATUS[row.status]?.type as any) || 'info'" size="small">
-            {{ OPEN_ENABLE_STATUS[row.status]?.text || row.status }}
-          </el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="创建时间" width="170">
-        <template #default="{ row }">{{ formatTime(row.createdAt) }}</template>
-      </el-table-column>
-      <el-table-column label="操作" width="110" fixed="right">
-        <template #default="{ row }">
-          <el-button v-if="row.status === 1" link type="danger" @click="setStatus(row, 0)">禁用</el-button>
-          <el-button v-else link type="primary" @click="setStatus(row, 1)">启用</el-button>
-        </template>
-      </el-table-column>
-      <template #empty>
-        <el-empty description="暂无 OAuth 应用" />
+  <list-page
+    title="OAuth 应用"
+    description="开发者接入的第三方应用，后台只做检索与启停；密钥、回调与授权范围由开发者在开放平台维护"
+    :search-fields="searchFields"
+    :search-model="searchForm"
+    :columns="columns"
+    :rows="list"
+    :loading="loading"
+    :error="errorText"
+    :total="pagination.total"
+    :page="pagination.page"
+    :page-size="pagination.pageSize"
+    :page-sizes="[10, 20, 50]"
+    :selected-count="selectedIds.length"
+    row-key="oauthId"
+    @search="handleSearch"
+    @reset="handleReset"
+    @retry="fetchList"
+    @selection-change="onSelectionChange"
+    @update:page="onPageChange"
+    @update:page-size="onSizeChange"
+  >
+    <template #toolbar="{ selectedCount }">
+      <span class="oauth-page__selected">共 {{ pagination.total }} 个应用</span>
+      <template v-if="selectedCount > 0">
+        <el-button size="small" :disabled="!selectedCount" @click="askBatchStatus(1)">
+          批量启用
+        </el-button>
+        <el-button size="small" type="danger" plain :disabled="!selectedCount" @click="askBatchStatus(0)">
+          批量禁用
+        </el-button>
       </template>
-    </el-table>
+    </template>
 
-    <el-pagination
-      class="open-oauth-pagination"
-      background
-      layout="total, sizes, prev, pager, next"
-      :current-page="pagination.page"
-      :page-size="pagination.pageSize"
-      :total="pagination.total"
-      :page-sizes="[10, 20, 50]"
-      @size-change="onSizeChange"
-      @current-change="onPageChange"
-    />
-  </div>
+    <template #cell-app="{ row }">
+      <div class="oauth-page__app">
+        <el-avatar :size="30" :src="row.icon || undefined">
+          {{ (row.name || "?").slice(0, 1) }}
+        </el-avatar>
+        <div class="oauth-page__app-text">
+          <div class="oauth-page__app-name">{{ row.name }}</div>
+          <div class="oauth-page__app-desc">{{ row.description || "暂无描述" }}</div>
+        </div>
+      </div>
+    </template>
+
+    <template #cell-owner="{ row }">
+      <el-link
+        v-if="row.ownerUserId"
+        type="primary"
+        :underline="false"
+        @click="goUser(row.ownerUserId)"
+      >
+        {{ row.ownerUserName || row.ownerUserId }}
+      </el-link>
+      <span v-else>-</span>
+    </template>
+
+    <template #cell-status="{ row }">
+      <el-tag :type="(OPEN_ENABLE_STATUS[row.status]?.type as any) || 'info'" size="small">
+        {{ OPEN_ENABLE_STATUS[row.status]?.text || row.status }}
+      </el-tag>
+    </template>
+
+    <template #cell-createdAt="{ row }">{{ formatTime(row.createdAt) }}</template>
+
+    <template #cell-actions="{ row }">
+      <el-button v-if="row.status === 1" link type="danger" @click="askSetStatus(row, 0)">
+        禁用
+      </el-button>
+      <el-button v-else link type="primary" @click="askSetStatus(row, 1)">启用</el-button>
+    </template>
+
+    <template #empty>
+      <el-empty description="暂无 OAuth 应用" />
+    </template>
+  </list-page>
+
+  <confirm-danger
+    v-model:visible="confirmState.visible"
+    :action="confirmState.action"
+    :target="confirmState.target"
+    :tip="confirmState.tip"
+    :danger="confirmState.danger"
+    :loading="confirmState.loading"
+    @confirm="runConfirm"
+  />
 </template>
 
 <script lang="ts">
 import type { IOpenOAuthInfo } from "@/types/api/open"
+import type { IListColumn, ISearchField } from "@/templates/listPage.types"
 import { OPEN_ENABLE_STATUS } from "@/types/api/open"
 import { getOpenOAuthListApi, updateOpenOAuthStatusApi } from "@/api/open"
-import { ElMessage, ElMessageBox } from "element-plus"
+import { ElMessage } from "element-plus"
+import ListPage from "@/templates/listPage.vue"
+import ConfirmDanger from "@/components/confirmDanger/index.vue"
 
 export default defineComponent({
+  name: "OpenOAuth",
+  components: { ListPage, ConfirmDanger },
   setup() {
     const router = useRouter()
     const loading = ref(false)
+    const errorText = ref("")
     const list = ref<IOpenOAuthInfo[]>([])
     const selectedIds = ref<string[]>([])
+
     const searchForm = reactive({
       keyword: "",
       oauthId: "",
       ownerUserId: "",
-      status: -1
+      status: undefined as number | undefined
     })
-    const pagination = reactive({ page: 1, pageSize: 10, total: 0 })
+
+    const pagination = reactive({ page: 1, pageSize: 20, total: 0 })
+
+    const searchFields: ISearchField[] = [
+      { key: "keyword", label: "关键词", placeholder: "应用名 / 描述", width: 190 },
+      { key: "oauthId", label: "OAuthID", placeholder: "精确匹配", width: 190 },
+      { key: "ownerUserId", label: "所有者", placeholder: "用户 ID", width: 170 },
+      {
+        key: "status",
+        label: "状态",
+        type: "select",
+        width: 120,
+        options: [
+          { label: "启用", value: 1 },
+          { label: "禁用", value: 0 }
+        ]
+      }
+    ]
+
+    const columns: IListColumn[] = [
+      { type: "selection", width: 46 },
+      { prop: "app", label: "应用", slot: "app", minWidth: 240 },
+      { prop: "oauthId", label: "OAuthID", minWidth: 170, showOverflowTooltip: true },
+      { prop: "owner", label: "所有者", slot: "owner", width: 150 },
+      { prop: "status", label: "状态", slot: "status", width: 90 },
+      { prop: "createdAt", label: "创建时间", slot: "createdAt", width: 170 },
+      { prop: "actions", label: "操作", slot: "actions", width: 90, fixed: "right" }
+    ]
 
     const formatTime = (ms: number) => (ms ? new Date(ms).toLocaleString() : "-")
 
+    /* ---------------- 危险操作确认 ---------------- */
+    const confirmState = reactive({
+      visible: false,
+      action: "",
+      target: "",
+      tip: "",
+      danger: true,
+      loading: false
+    })
+    let confirmTask: (() => Promise<void>) | null = null
+
+    const askConfirm = (
+      opts: { action: string; target: string; tip?: string; danger?: boolean },
+      task: () => Promise<void>
+    ) => {
+      confirmState.action = opts.action
+      confirmState.target = opts.target
+      confirmState.tip = opts.tip || ""
+      confirmState.danger = opts.danger ?? true
+      confirmTask = task
+      confirmState.visible = true
+    }
+
+    const runConfirm = async () => {
+      if (!confirmTask) return
+      confirmState.loading = true
+      try {
+        await confirmTask()
+      } finally {
+        confirmState.loading = false
+        confirmState.visible = false
+        confirmTask = null
+      }
+    }
+
+    /* ---------------- 数据 ---------------- */
     const fetchList = async () => {
       loading.value = true
-      const res = await getOpenOAuthListApi({
-        page: pagination.page,
-        pageSize: pagination.pageSize,
-        keyword: searchForm.keyword.trim() || undefined,
-        oauthId: searchForm.oauthId.trim() || undefined,
-        ownerUserId: searchForm.ownerUserId.trim() || undefined,
-        status: searchForm.status
-      })
-      loading.value = false
-      if (res.code === 0) {
-        list.value = res.result.list || []
-        pagination.total = res.result.total || 0
-      } else {
-        ElMessage.error(res.msg || "获取 OAuth 应用失败")
+      errorText.value = ""
+      try {
+        const res = await getOpenOAuthListApi({
+          page: pagination.page,
+          pageSize: pagination.pageSize,
+          keyword: searchForm.keyword.trim() || undefined,
+          oauthId: searchForm.oauthId.trim() || undefined,
+          ownerUserId: searchForm.ownerUserId.trim() || undefined,
+          // 接口用 -1 表示「全部」，清空筛选时回落到 -1
+          status: searchForm.status === undefined ? -1 : searchForm.status
+        })
+        if (res.code === 0 && res.result) {
+          list.value = res.result.list || []
+          pagination.total = res.result.total || 0
+        } else {
+          errorText.value = res.msg || "获取 OAuth 应用失败"
+        }
+      } catch (err) {
+        errorText.value = err instanceof Error ? err.message : "网络异常，请稍后重试"
+      } finally {
+        loading.value = false
       }
     }
 
@@ -164,12 +236,13 @@ export default defineComponent({
       searchForm.keyword = ""
       searchForm.oauthId = ""
       searchForm.ownerUserId = ""
-      searchForm.status = -1
+      searchForm.status = undefined
       handleSearch()
     }
 
     const onSizeChange = (size: number) => {
       pagination.pageSize = size
+      pagination.page = 1
       fetchList()
     }
 
@@ -182,27 +255,45 @@ export default defineComponent({
       selectedIds.value = rows.map(row => row.oauthId)
     }
 
+    /* ---------------- 启停 ---------------- */
     const submitStatus = async (oauthIds: string[], status: number) => {
       const res = await updateOpenOAuthStatusApi({ oauthIds, status })
       if (res.code === 0) {
         ElMessage.success(status === 1 ? "已启用" : "已禁用")
-        fetchList()
+        await fetchList()
       } else {
         ElMessage.error(res.msg || "操作失败")
       }
     }
 
-    const setStatus = async (row: IOpenOAuthInfo, status: number) => {
+    const askSetStatus = (row: IOpenOAuthInfo, status: number) => {
       const label = status === 1 ? "启用" : "禁用"
-      await ElMessageBox.confirm(`确认${label}应用「${row.name}」？`, label, { type: "warning" })
-      submitStatus([row.oauthId], status)
+      askConfirm(
+        {
+          action: label,
+          target: `应用「${row.name}」`,
+          tip:
+            status === 1
+              ? "启用后该应用可以重新发起海狸账号授权。"
+              : "禁用后该应用立即无法发起授权，已发放的 Token 失效。",
+          danger: status !== 1
+        },
+        () => submitStatus([row.oauthId], status)
+      )
     }
 
-    const batchStatus = async (status: number) => {
+    const askBatchStatus = (status: number) => {
       if (!selectedIds.value.length) return
-      const label = status === 1 ? "启用" : "禁用"
-      await ElMessageBox.confirm(`确认批量${label} ${selectedIds.value.length} 个应用？`, "提示", { type: "warning" })
-      submitStatus(selectedIds.value, status)
+      const label = status === 1 ? "批量启用" : "批量禁用"
+      askConfirm(
+        {
+          action: label,
+          target: `选中的 ${selectedIds.value.length} 个应用`,
+          tip: status === 1 ? "启用后这些应用可以重新发起授权。" : "禁用后这些应用立即无法发起授权。",
+          danger: status !== 1
+        },
+        () => submitStatus(selectedIds.value, status)
+      )
     }
 
     const goUser = (userId: string) => router.push(`/user/profile/${userId}`)
@@ -210,78 +301,61 @@ export default defineComponent({
     onMounted(fetchList)
 
     return {
-      loading, list, selectedIds, searchForm, pagination, OPEN_ENABLE_STATUS,
-      formatTime, handleSearch, handleReset, onSizeChange, onPageChange,
-      onSelectionChange, setStatus, batchStatus, goUser
+      loading,
+      errorText,
+      list,
+      selectedIds,
+      searchForm,
+      searchFields,
+      columns,
+      pagination,
+      OPEN_ENABLE_STATUS,
+      confirmState,
+      formatTime,
+      fetchList,
+      handleSearch,
+      handleReset,
+      onSizeChange,
+      onPageChange,
+      onSelectionChange,
+      askSetStatus,
+      askBatchStatus,
+      goUser,
+      runConfirm
     }
   }
 })
 </script>
 
 <style lang="less" scoped>
-.open-oauth {
-  padding: 20px;
+.oauth-page__selected {
+  font-size: 13px;
+  color: var(--bm-text-2);
+}
 
-  &-header {
-    margin-bottom: 16px;
-  }
+.oauth-page__app {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
 
-  &-title {
-    margin: 0 0 4px;
-  }
+.oauth-page__app-text {
+  min-width: 0;
+}
 
-  &-hint {
-    margin: 0;
-    color: #909399;
-    font-size: 13px;
-    line-height: 1.6;
-  }
+.oauth-page__app-name {
+  font-weight: 500;
+  line-height: 1.4;
+}
 
-  &-form {
-    margin-bottom: 12px;
-  }
-
-  &-toolbar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 12px;
-
-    &-tip {
-      margin-left: auto;
-      color: #909399;
-      font-size: 13px;
-    }
-  }
-
-  &-pagination {
-    margin-top: 16px;
-    justify-content: flex-end;
-  }
-
-  .app-cell {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-
-    &-text {
-      min-width: 0;
-    }
-
-    &-name {
-      font-weight: 500;
-      line-height: 1.4;
-    }
-
-    &-desc {
-      color: #909399;
-      font-size: 12px;
-      line-height: 1.4;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      max-width: 260px;
-    }
-  }
+.oauth-page__app-desc {
+  max-width: 260px;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--bm-text-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>
