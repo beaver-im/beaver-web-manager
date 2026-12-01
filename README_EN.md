@@ -7,7 +7,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
 [![QQ Groups](https://img.shields.io/badge/QQ_Groups-1013328597%2B-blue.svg)](https://qm.qq.com/q/82rbf7QBzO)
 
-Admin web UI for Beaver IM built with Vue 3, Element Plus, and TypeScript, connecting to `beaver-server-backend` (`backend_admin`) and core APIs for user management, message auditing, release publishing, and log queries.
+Admin web UI for Beaver IM built with Vue 3, Element Plus, and TypeScript, connecting to `beaver-server-backend` (`backend_admin`) and core APIs for user management, message auditing, and release publishing.
 
 Optional Add-On Console: Works alongside the optional `beaver-server-backend` service; core [beaver-server](https://github.com/beaver-im/beaver-server) and clients operate as a self-contained IM closed loop without it.
 
@@ -26,7 +26,6 @@ Optional Add-On Console: Works alongside the optional `beaver-server-backend` se
 - **Customer Feedback**: User feedback intake
 - **Open Platform**: Developers, open apps, bot/Webhook integrations
 - **Release Management**: App management, architecture config, package publishing
-- **Analytics**: Event statistics and raw log queries
 - **Assets**: File storage, emoji packages and emoji assets
 - **System Management**: Roles, admins, connection monitor
 
@@ -72,7 +71,7 @@ All repositories live under the GitHub `beaver-im` organization. Core clients an
 
 ## Documentation & Help
 
-- **Detailed Documentation**: [Beaver IM Docs](https://wsrh8888.github.io/beaver-docs/manager/)
+- **Detailed Documentation**: [Beaver IM Docs](https://beaver-im.github.io/beaver-docs/manager/)
 - **Video Tutorial**: [Bilibili Tutorial](https://www.bilibili.com/video/BV1HrrKYeEB4/)
 - **QQ Groups**:
   - [1013328597](https://qm.qq.com/q/82rbf7QBzO) - Group 1
@@ -103,7 +102,7 @@ Summary:
 - Do not delete or alter `LICENSE`, whether paid or free
 
 Full disclaimer & attribution: [LEGAL.md](LEGAL.md)<br>
-Commercial product lines & pricing: [Copyright & Commercial Licensing](https://wsrh8888.github.io/beaver-docs/community/license.html)<br>
+Commercial product lines & pricing: [Copyright & Commercial Licensing](https://beaver-im.github.io/beaver-docs/community/license.html)<br>
 Contact: [751135385@qq.com](mailto:751135385@qq.com)
 
 ## Star History

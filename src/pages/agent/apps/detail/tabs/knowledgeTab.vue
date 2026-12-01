@@ -2,7 +2,7 @@
   Copyright (c) 2024-2026 Beaver IM Team
   SPDX-License-Identifier: MIT
   Project: beaver-manager
-  https://github.com/wsrh8888/beaver-manager
+  https://github.com/beaver-im/beaver-web-manager
 
   知识源分区（列表）：知识源 ≠ 知识库。
   知识源是 agent_knowledge_source 表里的后端一等实体，归当前场景所有，只持有 platform 索引集合的引用。

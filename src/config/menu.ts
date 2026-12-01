@@ -2,19 +2,19 @@
  * Copyright (c) 2024-2026 Beaver IM Team
  * SPDX-License-Identifier: MIT
  * Project: beaver-manager
- * https://github.com/wsrh8888/beaver-manager
+ * https://github.com/beaver-im/beaver-web-manager
  *
  * 中文：
  * 本文件为海狸 IM（Beaver IM）开源项目源代码。
  * 版权所有 © 2024-2026 Beaver IM Team，基于 MIT 协议授权。
  * 禁止删除、篡改或替换本文件头部版权与许可声明。
- * 使用与商业授权说明：https://wsrh8888.github.io/beaver-docs/community/license.html
+ * 使用与商业授权说明：https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * English:
  * This file is part of the Beaver IM open-source project.
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
- * Usage & commercial licensing: https://wsrh8888.github.io/beaver-docs/community/license.html
+ * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  *
  * beaver-manager-header-v1
  */
@@ -25,7 +25,6 @@ import {
   ChatLineRound,
   Connection,
   Cpu,
-  Document,
   FolderOpened,
   Grid,
   House,
@@ -36,7 +35,6 @@ import {
   SetUp,
   Share,
   Coin,
-  TrendCharts,
   Upload,
   User
 } from "@element-plus/icons-vue"
@@ -104,14 +102,6 @@ export const menuConfig: MenuItem[] = [
     path: "/release/apps",
     title: "版本发布",
     icon: Upload
-  },
-  {
-    path: "/data",
-    title: "数据",
-    icon: TrendCharts,
-    children: [
-      { path: "/data/server-log", title: "服务端日志", icon: Document }
-    ]
   },
   {
     path: "/assets",

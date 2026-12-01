@@ -2,7 +2,7 @@
   Copyright (c) 2024-2026 Beaver IM Team
   SPDX-License-Identifier: MIT
   Project: beaver-manager
-  https://github.com/wsrh8888/beaver-manager
+  https://github.com/beaver-im/beaver-web-manager
 
   标签输入：回车即加一项，也支持粘贴「a, b c」一次拆成多项并去重。
   用于开场问题、下拉变量选项这类字符串列表，省掉「加一行再删一行」的表格。

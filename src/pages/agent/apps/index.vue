@@ -2,7 +2,7 @@
   Copyright (c) 2024-2026 Beaver IM Team
   SPDX-License-Identifier: MIT
   Project: beaver-manager
-  https://github.com/wsrh8888/beaver-manager
+  https://github.com/beaver-im/beaver-web-manager
 
   场景智能体列表页。
   场景是平台固定枚举（assistant / chat / moment / workbench），每个场景对应一个智能体配置，

@@ -2,7 +2,7 @@
   Copyright (c) 2024-2026 Beaver IM Team
   SPDX-License-Identifier: MIT
   Project: beaver-manager
-  https://github.com/wsrh8888/beaver-manager
+  https://github.com/beaver-im/beaver-web-manager
 
   场景智能体详情：编排 / 知识源 / 工具 / 设置 四个分区。
   场景是平台固定枚举，这里只配置、不创建，也没有开发者选项（那是开放平台数字伙伴的事）。
