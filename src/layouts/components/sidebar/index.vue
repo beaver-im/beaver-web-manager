@@ -37,7 +37,7 @@
         mode="vertical"
         background-color="var(--bm-sidebar-bg)"
         text-color="var(--bm-sidebar-text)"
-        active-text-color="var(--bm-color-white)"
+        active-text-color="var(--bm-color-primary)"
       >
         <template v-for="group in menuGroups" :key="group.id">
           <el-sub-menu v-if="group.children.length > 1" :index="group.id">
@@ -147,11 +147,12 @@ export default defineComponent({
   height: 100%;
   display: flex;
   flex-direction: column;
+  background: var(--bm-sidebar-bg);
 
   .logo-container {
     height: 60px;
-    padding: 10px;
-    border-bottom: 1px solid var(--bm-sidebar-hover);
+    padding: var(--bm-space-3) var(--bm-space-4);
+    border-bottom: 1px solid var(--bm-border);
     box-sizing: border-box;
 
     .logo-link {
@@ -162,22 +163,23 @@ export default defineComponent({
       .logo-content {
         display: flex;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-start;
         height: 100%;
 
         .logo-img {
-          width: 32px;
-          height: 32px;
+          width: 28px;
+          height: 28px;
           margin-right: var(--bm-space-2);
-          border-radius: var(--bm-radius-md);
-          background: var(--bm-color-white);
+          border-radius: var(--bm-radius-control);
+          background: transparent;
           object-fit: cover;
         }
 
         .logo-text {
           font-size: 16px;
-          font-weight: 500;
-          color: var(--bm-color-white);
+          font-weight: 600;
+          letter-spacing: 0.2px;
+          color: var(--bm-text-1);
           white-space: nowrap;
         }
       }
@@ -192,6 +194,8 @@ export default defineComponent({
 
   .el-scrollbar {
     flex: 1;
+    padding: var(--bm-space-2) var(--bm-space-2) 0;
+    box-sizing: border-box;
   }
 
   .el-menu {
@@ -208,40 +212,40 @@ export default defineComponent({
     :deep(.el-sub-menu__title) {
       height: var(--bm-row-h);
       line-height: var(--bm-row-h);
+      margin-bottom: var(--bm-space-1);
+      border-radius: var(--bm-radius-control);
+      color: var(--bm-sidebar-text);
+    }
+
+    :deep(.el-menu > .el-sub-menu > .el-sub-menu__title) {
+      font-weight: 500;
+      color: var(--bm-text-1);
     }
 
     :deep(.el-menu-item:hover),
     :deep(.el-sub-menu__title:hover) {
       background-color: var(--bm-sidebar-hover) !important;
-      color: var(--bm-color-white) !important;
+      color: var(--bm-text-1) !important;
     }
 
-    :deep(.el-menu-item.is-active) {
-      background-color: var(--bm-color-primary) !important;
-      color: var(--bm-color-white) !important;
+    :deep(.el-menu-item.is-active),
+    :deep(.el-sub-menu .el-menu-item.is-active) {
+      background-color: var(--bm-sidebar-active-bg) !important;
+      color: var(--bm-color-primary) !important;
+      font-weight: 500;
     }
 
     :deep(.el-menu-item.is-active::before) {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 4px;
-      height: 100%;
-      background-color: var(--bm-color-white);
+      display: none;
     }
 
-    :deep(.el-menu-item.is-active .el-icon) {
-      color: var(--bm-color-white) !important;
-    }
-
-    :deep(.el-sub-menu .el-menu-item.is-active) {
-      background-color: var(--bm-color-primary) !important;
-      color: var(--bm-color-white) !important;
-    }
-
+    :deep(.el-menu-item.is-active .el-icon),
     :deep(.el-sub-menu .el-menu-item.is-active .el-icon) {
-      color: var(--bm-color-white) !important;
+      color: var(--bm-color-primary) !important;
+    }
+
+    :deep(.el-sub-menu .el-menu-item) {
+      padding-left: calc(var(--bm-space-4) + var(--bm-space-4)) !important;
     }
   }
 }

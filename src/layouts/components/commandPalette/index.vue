@@ -272,38 +272,51 @@ export default defineComponent({
 <style lang="less" scoped>
 .command-dialog {
   :deep(.el-dialog__header) {
-    padding: var(--bm-space-3) var(--bm-space-4);
+    padding: var(--bm-space-4);
     margin-right: 0;
+    border-bottom: 1px solid var(--bm-border);
   }
 
   :deep(.el-dialog__body) {
-    padding: 0 var(--bm-space-4) var(--bm-space-4);
+    padding: var(--bm-space-2) var(--bm-space-3) var(--bm-space-3);
   }
 
   .result-group-title {
-    padding: var(--bm-space-2) 0;
+    padding: var(--bm-space-2) var(--bm-space-2) var(--bm-space-1);
     font-size: 12px;
+    font-weight: 500;
     color: var(--bm-text-3);
   }
 
   .result-item {
     display: flex;
     align-items: center;
-    gap: var(--bm-space-2);
+    gap: var(--bm-space-3);
     height: var(--bm-row-h);
     padding: 0 var(--bm-space-3);
-    border-radius: var(--bm-radius-md);
+    border-radius: var(--bm-radius-control);
     cursor: pointer;
     color: var(--bm-text-1);
+    transition: background-color 0.15s;
 
-    &:hover,
-    &.is-selected {
+    &:hover {
       background-color: var(--bm-fill);
+    }
+
+    &.is-selected {
+      background-color: var(--bm-sidebar-active-bg);
+      color: var(--bm-color-primary);
+
+      .result-icon,
+      .result-hint {
+        color: var(--bm-color-primary);
+      }
     }
 
     .result-icon {
       color: var(--bm-text-3);
       flex-shrink: 0;
+      font-size: 16px;
     }
 
     .result-label {
@@ -332,8 +345,8 @@ export default defineComponent({
   .keyboard-hint {
     display: flex;
     gap: var(--bm-space-4);
-    padding-top: var(--bm-space-3);
-    margin-top: var(--bm-space-2);
+    padding: var(--bm-space-3) var(--bm-space-2) var(--bm-space-1);
+    margin-top: var(--bm-space-1);
     border-top: 1px solid var(--bm-border);
     font-size: 12px;
     color: var(--bm-text-3);

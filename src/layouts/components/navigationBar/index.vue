@@ -139,12 +139,25 @@ export default defineComponent({
     .collapse-btn {
       flex-shrink: 0;
       font-size: 18px;
+      color: var(--bm-text-2);
     }
 
     .breadcrumb {
       min-width: 0;
       white-space: nowrap;
       overflow: hidden;
+      font-size: 13px;
+
+      :deep(.el-breadcrumb__inner),
+      :deep(.el-breadcrumb__separator) {
+        color: var(--bm-text-2);
+        font-weight: 400;
+      }
+
+      :deep(.el-breadcrumb__item:last-child .el-breadcrumb__inner) {
+        color: var(--bm-text-1);
+        font-weight: 500;
+      }
     }
   }
 
@@ -152,34 +165,41 @@ export default defineComponent({
     display: flex;
     align-items: center;
     gap: var(--bm-space-2);
+    width: 280px;
+    max-width: 32vw;
     height: 32px;
     padding: 0 var(--bm-space-3);
     border: 1px solid var(--bm-border);
-    border-radius: var(--bm-radius-md);
+    border-radius: var(--bm-radius-control);
     background-color: var(--bm-fill);
     color: var(--bm-text-3);
     font-size: 13px;
     cursor: pointer;
     white-space: nowrap;
     flex-shrink: 1;
+    transition: border-color 0.2s, background-color 0.2s;
 
     &:hover {
-      border-color: var(--bm-color-primary);
+      border-color: var(--bm-color-primary-light-5);
+      background-color: var(--bm-color-white);
       color: var(--bm-text-2);
     }
 
     .search-text {
+      flex: 1;
+      text-align: left;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .search-key {
-      margin-left: var(--bm-space-3);
+      flex-shrink: 0;
       padding: 0 var(--bm-space-1);
       border: 1px solid var(--bm-border);
-      border-radius: 4px;
+      border-radius: var(--bm-radius-control);
       background-color: var(--bm-color-white);
       font-size: 11px;
+      line-height: 18px;
       color: var(--bm-text-3);
     }
   }
@@ -190,7 +210,6 @@ export default defineComponent({
     gap: var(--bm-space-3);
     flex: 1;
     justify-content: flex-end;
-    flex-shrink: 0;
 
     .notice-badge {
       display: flex;
@@ -199,15 +218,16 @@ export default defineComponent({
 
     .notice-btn {
       font-size: 18px;
+      color: var(--bm-text-2);
     }
 
     .user-info {
       display: flex;
       align-items: center;
       cursor: pointer;
-      padding: 5px var(--bm-space-2);
-      border-radius: var(--bm-radius-md);
-      transition: background-color 0.3s;
+      padding: var(--bm-space-1) var(--bm-space-2);
+      border-radius: var(--bm-radius-control);
+      transition: background-color 0.2s;
 
       .username {
         margin-left: var(--bm-space-2);

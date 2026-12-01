@@ -119,7 +119,9 @@ export default defineComponent({
   .sidebar-container {
     flex-shrink: 0;
     background-color: var(--bm-sidebar-bg);
+    border-right: 1px solid var(--bm-border);
     transition: width 0.2s;
+    z-index: 1000;
   }
 
   .main-container {
@@ -131,17 +133,20 @@ export default defineComponent({
     .navbar {
       height: 50px;
       background-color: var(--bm-color-white);
-      box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+      border-bottom: 1px solid var(--bm-border);
+      box-shadow: var(--bm-shadow-sm);
       position: relative;
       z-index: 999;
     }
 
     .app-main {
       flex: 1;
-      margin: 20px 10px;
+      margin: var(--bm-space-4);
       overflow: hidden;
       box-sizing: border-box;
+      border: 1px solid var(--bm-border);
       border-radius: var(--bm-radius-md);
+      box-shadow: var(--bm-shadow-sm);
       background: var(--bm-color-white);
     }
   }

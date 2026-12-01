@@ -1,23 +1,37 @@
 :root {
-  --bm-color-primary: #409eff;
-  --bm-color-danger: #f56c6c;
-  --bm-color-success: #67c23a;
-  --bm-color-warning: #e6a23c;
-  --bm-text-1: #303133;
-  --bm-text-2: #606266;
-  --bm-text-3: #909399;
-  --bm-border: #ebeef5;
-  --bm-fill: #f5f7fa;
-  --bm-sidebar-bg: #304156;
-  --bm-sidebar-text: #bfcbd9;
+  /* 主色与语义色：飞书蓝 + 现代语义色 */
+  --bm-color-primary: #3370ff;
+  --bm-color-primary-hover: #245bdb;
+  --bm-color-primary-light-5: #99b8ff;
+  --bm-color-danger: #f53f3f;
+  --bm-color-success: #00b42a;
+  --bm-color-warning: #ff7d00;
+
+  /* 文字层级 */
+  --bm-text-1: #1d2129;
+  --bm-text-2: #4e5969;
+  --bm-text-3: #86909c;
+
+  /* 边框、填充与圆角 */
+  --bm-border: #e5e6eb;
+  --bm-fill: #f7f8fa;
+  --bm-color-white: #ffffff;
+  --bm-radius-control: 6px;
+  --bm-radius-md: 8px;
+  --bm-radius-lg: 12px;
+  --bm-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --bm-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.06);
+
+  /* 侧栏：浅色底、浅灰 hover、主色浅底选中 */
+  --bm-sidebar-bg: #ffffff;
+  --bm-sidebar-text: #4e5969;
+  --bm-sidebar-hover: #f2f3f5;
+  --bm-sidebar-active-bg: #e8f3ff;
+
+  /* 间距与行高 */
   --bm-space-1: 4px;
   --bm-space-2: 8px;
   --bm-space-3: 12px;
   --bm-space-4: 16px;
-  --bm-radius-md: 8px;
   --bm-row-h: 48px;
-
-  /* 布局层原有深色配色，抽成变量后 sidebar / navbar 不再写死色值。 */
-  --bm-sidebar-hover: #263445;
-  --bm-color-white: #ffffff;
 }
