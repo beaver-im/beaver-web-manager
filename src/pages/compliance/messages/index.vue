@@ -75,25 +75,13 @@
       </el-table-column>
     </el-table>
 
-    <el-drawer v-model="drawerVisible" title="消息详情" size="480px">
-      <el-descriptions v-if="detailMsg" :column="1" border size="small">
-        <el-descriptions-item label="消息ID">{{ detailMsg.messageId }}</el-descriptions-item>
-        <el-descriptions-item label="会话ID">{{ detailMsg.conversationId }}</el-descriptions-item>
-        <el-descriptions-item label="发送者">
-          <el-button link type="primary" @click="goUser(detailMsg.sendUserId)">{{ detailMsg.sendUserName || detailMsg.sendUserId }}</el-button>
-        </el-descriptions-item>
-        <el-descriptions-item label="内容">{{ detailMsg.msgPreview || detailMsg.msgContent || "-" }}</el-descriptions-item>
-        <el-descriptions-item label="状态">
-          <el-tag :type="detailMsg.isDeleted ? 'danger' : 'success'" size="small">{{ detailMsg.isDeleted ? "已删" : "正常" }}</el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="时间">{{ detailMsg.createTime }}</el-descriptions-item>
-      </el-descriptions>
-      <div v-if="detailMsg" class="drawer-actions">
-        <el-button type="primary" @click="goSession(detailMsg)">会话审计</el-button>
-        <el-button v-if="!detailMsg.isDeleted" type="danger" @click="handleDelete(detailMsg)">删除消息</el-button>
-        <el-button v-else type="success" @click="handleRestore(detailMsg)">恢复消息</el-button>
-      </div>
-    </el-drawer>
+    <!-- 三处审计视图共用的详情抽屉 -->
+    <message-detail-drawer
+      v-model="detailDrawerVisible"
+      :message="detailMsg"
+      @delete="handleDetailDelete"
+      @restore="handleDetailRestore"
+    />
 
     <el-pagination
       class="pagination"
@@ -109,20 +97,27 @@
 
 <script lang="ts">
 import type { IChatMessageInfo } from "@/types/api/chat"
-import { ElMessage, ElMessageBox } from "element-plus"
-import { batchDeleteChatMessagesApi, batchRestoreChatMessagesApi, deleteChatMessageApi, getChatMessageDetailApi, getChatMessageListApi, restoreChatMessageApi } from "@/api/chat"
+import { ElMessage } from "element-plus"
+import { getChatMessageDetailApi, getChatMessageListApi } from "@/api/chat"
+import MessageDetailDrawer from "@/components/messageDetailDrawer/index.vue"
+import { useMessageAudit } from "@/hooks/useMessageAudit"
 
 export default defineComponent({
+  name: "ComplianceMessages",
+  components: { MessageDetailDrawer },
   setup() {
     const router = useRouter()
     const route = useRoute()
     const loading = ref(false)
-    const drawerVisible = ref(false)
+    const detailDrawerVisible = ref(false)
     const detailMsg = ref<IChatMessageInfo | null>(null)
     const messageList = ref<IChatMessageInfo[]>([])
     const selectedIds = ref<string[]>([])
     const form = reactive({ messageId: "", conversationId: "", sendUserId: "" })
     const pagination = reactive({ page: 1, pageSize: 20, total: 0 })
+
+    // 删除/恢复/批量处置统一交给 hook，onChanged 只负责刷新本页列表
+    const audit = useMessageAudit({ onChanged: () => fetchList() })
 
     const fetchList = async () => {
       loading.value = true
@@ -194,7 +189,7 @@ export default defineComponent({
           isDeleted: res.result.isDeleted,
           createTime: res.result.createTime
         } as IChatMessageInfo
-        drawerVisible.value = true
+        detailDrawerVisible.value = true
       } else {
         ElMessage.error(res.msg || "加载详情失败")
       }
@@ -209,25 +204,14 @@ export default defineComponent({
 
     const goUser = (userId: string) => router.push(`/user/profile/${userId}`)
 
-    const handleDelete = async (row: IChatMessageInfo) => {
-      await ElMessageBox.confirm("确认删除该消息？", "合规处置", { type: "warning" })
-      const res = await deleteChatMessageApi(row.messageId)
-      if (res.code === 0) {
-        ElMessage.success("已删除")
-        fetchList()
-      } else {
-        ElMessage.error(res.msg || "删除失败")
-      }
-    }
+    const handleDelete = (row: IChatMessageInfo) => audit.deleteMessage(row.messageId)
+    const handleRestore = (row: IChatMessageInfo) => audit.restoreMessage(row.messageId)
 
-    const handleRestore = async (row: IChatMessageInfo) => {
-      const res = await restoreChatMessageApi({ messageId: row.messageId })
-      if (res.code === 0) {
-        ElMessage.success("已恢复")
-        fetchList()
-      } else {
-        ElMessage.error(res.msg || "恢复失败")
-      }
+    const handleDetailDelete = async (row: IChatMessageInfo) => {
+      if (await handleDelete(row)) detailDrawerVisible.value = false
+    }
+    const handleDetailRestore = async (row: IChatMessageInfo) => {
+      if (await handleRestore(row)) detailDrawerVisible.value = false
     }
 
     const onSelectionChange = (rows: IChatMessageInfo[]) => {
@@ -235,28 +219,11 @@ export default defineComponent({
     }
 
     const handleBatchDelete = async () => {
-      if (!selectedIds.value.length) return
-      await ElMessageBox.confirm(`确认删除选中的 ${selectedIds.value.length} 条消息？`, "批量删除", { type: "warning" })
-      const res = await batchDeleteChatMessagesApi({ ids: selectedIds.value })
-      if (res.code === 0) {
-        ElMessage.success("批量删除成功")
-        selectedIds.value = []
-        fetchList()
-      } else {
-        ElMessage.error(res.msg || "批量删除失败")
-      }
+      if (await audit.batchDeleteMessages([...selectedIds.value])) selectedIds.value = []
     }
 
     const handleBatchRestore = async () => {
-      if (!selectedIds.value.length) return
-      const res = await batchRestoreChatMessagesApi({ ids: selectedIds.value })
-      if (res.code === 0) {
-        ElMessage.success("批量恢复成功")
-        selectedIds.value = []
-        fetchList()
-      } else {
-        ElMessage.error(res.msg || "批量恢复失败")
-      }
+      if (await audit.batchRestoreMessages([...selectedIds.value])) selectedIds.value = []
     }
 
     onMounted(() => {
@@ -286,15 +253,16 @@ export default defineComponent({
     })
 
     return {
-      loading, drawerVisible, detailMsg, messageList, selectedIds, form, pagination,
+      loading, detailDrawerVisible, detailMsg, messageList, selectedIds, form, pagination,
       handleSearch, handleReset, onPageChange, openDetail, goSession, goUser,
-      handleDelete, handleRestore, onSelectionChange, handleBatchDelete, handleBatchRestore
+      handleDelete, handleRestore, handleDetailDelete, handleDetailRestore,
+      onSelectionChange, handleBatchDelete, handleBatchRestore
     }
   }
 })
 </script>
 
-<style lang="less">
+<style lang="less" scoped>
 .compliance-messages {
   padding: 20px;
 
@@ -307,12 +275,5 @@ export default defineComponent({
   .search-form { margin-bottom: 12px; }
   .toolbar { margin-bottom: 12px; display: flex; gap: 8px; }
   .pagination { margin-top: 16px; justify-content: flex-end; }
-
-  .drawer-actions {
-    margin-top: 16px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
 }
 </style>

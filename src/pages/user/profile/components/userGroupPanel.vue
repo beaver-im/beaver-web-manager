@@ -203,9 +203,9 @@ export default defineComponent({
       const source = fullMembers.value.length
         ? fullMembers.value.map(m => ({
             userId: m.userId,
-            nickName: m.nickName || m.userId,
+            nickName: m.memberNickname || m.displayName || m.userId,
             role: m.role,
-            joinTime: m.joinTime || "",
+            joinTime: m.createdAt || "",
             memberDbId: m.id
           }))
         : (data.value.members || []).map(m => ({

@@ -71,7 +71,7 @@
           <el-table-column prop="id" label="ID" width="70" />
           <el-table-column prop="userId" label="用户" width="130">
             <template #default="{ row }">
-              <el-link type="primary" @click="emit('go-user', row.userId)">{{ row.userId }}</el-link>
+              <el-link type="primary" @click="$emit('go-user', row.userId)">{{ row.userId }}</el-link>
             </template>
           </el-table-column>
           <el-table-column prop="content" label="内容" min-width="200" show-overflow-tooltip />
