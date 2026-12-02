@@ -16,8 +16,6 @@
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
 
-  beaver-manager-header-v1
-
   知识源 · 添加文件：选择数据源 → 文本分段与清洗 → 处理并完成。
   结构对齐 cloud-console 的 KsAddFileWizard；差异在于「在线文档 / Q&A 文档」
   走输入链接 + 后端检查（LinkCheckDialog），而不是从在线文档库勾选。

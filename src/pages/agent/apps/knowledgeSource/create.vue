@@ -16,8 +16,6 @@
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
 
-  beaver-manager-header-v1
-
   创建知识源子路由页：/agent/apps/:scene/knowledge/create
   - 在「知识源」分区点「创建知识源」直接进这一页，不再先弹输入框；
   - 顶部「选择数据源」提供一个「创建一个空的知识源」入口（立即落库并进入知识源）；

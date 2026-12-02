@@ -16,8 +16,6 @@
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
 
-  beaver-manager-header-v1
-
   选择数据源弹窗：输入海狸在线文档 / 表格链接，先「检查链接」，
   后端解析 doc_id 并校验当前用户可见，检查通过后「确认」才把这一条加入待导入列表。
   只校验不建引用；真正的导入发生在添加文件向导最后一步统一提交。
