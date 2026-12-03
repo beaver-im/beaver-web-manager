@@ -16,8 +16,6 @@
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  *
- * beaver-manager-header-v1
- *
  * 场景知识源：与开放平台「数字伙伴知识源」同构，归属主体换成固定场景（scene）。
  * 一个知识源持有一个 platform 索引集合；运行时按该场景下所有知识源合并去重后的
  * knowledgeIds 检索，这一列由后端在知识源变更时自动回写，前端不直接提交。

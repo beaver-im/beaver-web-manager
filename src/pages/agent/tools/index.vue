@@ -16,8 +16,6 @@
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
 
-  beaver-manager-header-v1
-
   技能库：一个技能 = 一份 SKILL.md 文件。
   上传即解析 frontmatter（name / description / version），正文整篇存库；
   场景智能体在「工具」分区里从这些技能中挑选启用。

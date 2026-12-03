@@ -16,8 +16,6 @@
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
 
-  beaver-manager-header-v1
-
   知识源文档类型图标：word / excel / faq，使用静态 SVG 资源。
   对齐 cloud-console 的 LibraryTypeIcon 视觉语义。
 -->

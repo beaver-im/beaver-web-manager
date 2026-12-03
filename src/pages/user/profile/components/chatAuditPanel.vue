@@ -15,8 +15,6 @@
   Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
-
-  beaver-manager-header-v1
 -->
 
 <template>
@@ -32,11 +30,7 @@
         </div>
         <div class="chat-audit-panel__toolbar-actions">
           <el-select v-model="msgTypeFilter" placeholder="消息类型" clearable size="small" style="width: 110px" @change="reloadTimeline">
-            <el-option label="文本" :value="1" />
-            <el-option label="图片" :value="2" />
-            <el-option label="视频" :value="3" />
-            <el-option label="文件" :value="4" />
-            <el-option label="语音" :value="5" />
+            <el-option v-for="opt in msgTypeOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
           </el-select>
           <el-checkbox v-model="showDeletedOnly" @change="reloadTimeline">仅看已删除</el-checkbox>
           <el-checkbox v-model="batchMode">多选模式</el-checkbox>
@@ -123,10 +117,10 @@
                 {{ selectedMessage.isDeleted ? "已删除" : "正常" }}
               </el-tag>
             </el-descriptions-item>
-            <el-descriptions-item label="时间">{{ selectedMessage.createTime }}</el-descriptions-item>
-            <el-descriptions-item label="预览">{{ selectedMessage.msgPreview }}</el-descriptions-item>
           </el-descriptions>
-          <pre v-if="selectedMessageDetail?.msgContent" class="chat-audit-panel__json">{{ formatJson(selectedMessageDetail.msgContent) }}</pre>
+          <el-button class="chat-audit-panel__full-btn detail-entry" type="primary" plain size="small" @click="detailDrawerVisible = true">
+            查看完整详情
+          </el-button>
         </template>
         <el-empty v-else description="点击消息查看详情" :image-size="60" />
       </div>
@@ -153,41 +147,28 @@
         </el-form>
       </div>
     </aside>
+
+    <!-- 三处审计视图共用的详情抽屉 -->
+    <message-detail-drawer
+      v-model="detailDrawerVisible"
+      :message="selectedMessageDetail"
+      @delete="handleDrawerDelete"
+      @restore="handleDrawerRestore"
+    />
   </div>
 </template>
 
 <script lang="ts">
 import type { IChatMessageInfo } from "@/types/api/chat"
-import { ElMessage, ElMessageBox } from "element-plus"
-import {
-  batchDeleteChatMessagesApi,
-  batchRestoreChatMessagesApi,
-  clearConversationApi,
-  deleteChatMessageApi,
-  deleteMessagesByTypeApi,
-  getChatMessageDetailApi,
-  getChatMessageListApi,
-  restoreChatMessageApi
-} from "@/api/chat"
-import { MessageType } from "@/types/api/chat"
-
-const MSG_TYPE_MAP: Record<number, string> = {
-  [MessageType.TEXT]: "文本",
-  [MessageType.IMAGE]: "图片",
-  [MessageType.VIDEO]: "视频",
-  [MessageType.FILE]: "文件",
-  [MessageType.VOICE]: "语音",
-  [MessageType.VOICE_CALL]: "语音通话",
-  [MessageType.VIDEO_CALL]: "视频通话",
-  [MessageType.RECALL]: "撤回",
-  [MessageType.REPLY]: "回复",
-  [MessageType.QUOTE]: "引用"
-}
+import { getChatMessageDetailApi, getChatMessageListApi } from "@/api/chat"
+import MessageDetailDrawer from "@/components/messageDetailDrawer/index.vue"
+import { getMsgTypeLabel, MSG_TYPE_OPTIONS, useMessageAudit } from "@/hooks/useMessageAudit"
 
 const PAGE_SIZE = 30
 
 export default defineComponent({
-  name: "chatAuditPanel",
+  name: "ChatAuditPanel",
+  components: { MessageDetailDrawer },
   props: {
     conversationId: {
       type: String as PropType<string | null>,
@@ -215,26 +196,22 @@ export default defineComponent({
     const timelineRef = ref<HTMLElement | null>(null)
 
     const selectedMessage = ref<IChatMessageInfo | null>(null)
-    const selectedMessageDetail = ref<any>(null)
+    const selectedMessageDetail = ref<IChatMessageInfo | null>(null)
+    const detailDrawerVisible = ref(false)
     const deleteByType = ref<number | undefined>()
     const batchMode = ref(false)
     const selectedBatchIds = ref<string[]>([])
 
+    const msgTypeOptions = MSG_TYPE_OPTIONS
     const hasMoreMessages = computed(() => timelinePage.value * PAGE_SIZE < timelineTotal.value)
 
-    const getMsgTypeLabel = (type: number) => MSG_TYPE_MAP[type] || `类型${type}`
-
-    const formatJson = (raw: string) => {
-      try {
-        return JSON.stringify(JSON.parse(raw), null, 2)
-      } catch {
-        return raw
-      }
-    }
+    // 处置逻辑与消息检索页、会话审计页共用；成功后刷新本面板时间线
+    const audit = useMessageAudit({ onChanged: () => loadTimeline(true) })
 
     const resetState = () => {
       selectedMessage.value = null
       selectedMessageDetail.value = null
+      detailDrawerVisible.value = false
       selectedBatchIds.value = []
       timelinePage.value = 1
       timelineMessages.value = []
@@ -275,8 +252,6 @@ export default defineComponent({
         } else if (timelineRef.value) {
           timelineRef.value.scrollTop = timelineRef.value.scrollHeight - prevHeight
         }
-      } else {
-        ElMessage.error(res.msg || "加载聊天记录失败")
       }
     }
 
@@ -284,7 +259,9 @@ export default defineComponent({
       if (!props.conversationId) {
         return
       }
-      resetState()
+      selectedMessage.value = null
+      selectedMessageDetail.value = null
+      detailDrawerVisible.value = false
       loadTimeline(true)
     }
 
@@ -299,62 +276,34 @@ export default defineComponent({
     const selectMessage = async (msg: IChatMessageInfo) => {
       selectedMessage.value = msg
       const res = await getChatMessageDetailApi(msg.messageId)
-      if (res.code === 0) {
-        selectedMessageDetail.value = res.result
+      if (res.code === 0 && res.result) {
+        selectedMessageDetail.value = res.result as IChatMessageInfo
       } else {
-        selectedMessageDetail.value = null
+        selectedMessageDetail.value = msg
       }
+      detailDrawerVisible.value = true
     }
 
-    const handleDeleteMessage = async (msg: IChatMessageInfo) => {
-      await ElMessageBox.confirm("确认删除该消息？", "审计处置", { type: "warning" })
-      const res = await deleteChatMessageApi(msg.messageId)
-      if (res.code === 0) {
-        ElMessage.success("已删除")
-        await loadTimeline(true)
-      } else {
-        ElMessage.error(res.msg || "删除失败")
-      }
-    }
+    const handleDeleteMessage = (msg: IChatMessageInfo) => audit.deleteMessage(msg.messageId)
+    const handleRestoreMessage = (msg: IChatMessageInfo) => audit.restoreMessage(msg.messageId)
 
-    const handleRestoreMessage = async (msg: IChatMessageInfo) => {
-      const res = await restoreChatMessageApi({ messageId: msg.messageId })
-      if (res.code === 0) {
-        ElMessage.success("已恢复")
-        await loadTimeline(true)
-      }
+    const handleDrawerDelete = async (msg: IChatMessageInfo) => {
+      if (await handleDeleteMessage(msg)) detailDrawerVisible.value = false
+    }
+    const handleDrawerRestore = async (msg: IChatMessageInfo) => {
+      if (await handleRestoreMessage(msg)) detailDrawerVisible.value = false
     }
 
     const handleClearConversation = async () => {
-      if (!props.conversationId) {
-        return
-      }
-      await ElMessageBox.confirm("确认清空该会话全部消息？此操作不可撤销。", "高危操作", { type: "error" })
-      const res = await clearConversationApi({ conversationId: props.conversationId })
-      if (res.code === 0) {
-        ElMessage.success("会话已清空")
+      if (!props.conversationId) return
+      if (await audit.clearConversation(props.conversationId)) {
         emit("cleared")
-        await loadTimeline(true)
-      } else {
-        ElMessage.error(res.msg || "操作失败")
       }
     }
 
-    const handleDeleteByType = async () => {
-      if (!props.conversationId || !deleteByType.value) {
-        return
-      }
-      await ElMessageBox.confirm("确认按类型批量删除消息？", "审计处置", { type: "warning" })
-      const res = await deleteMessagesByTypeApi({
-        conversationId: props.conversationId,
-        msgType: deleteByType.value
-      })
-      if (res.code === 0) {
-        ElMessage.success(`已删除 ${res.result.deletedCount} 条`)
-        await loadTimeline(true)
-      } else {
-        ElMessage.error(res.msg || "操作失败")
-      }
+    const handleDeleteByType = () => {
+      if (!props.conversationId || !deleteByType.value) return
+      return audit.deleteMessagesByType(props.conversationId, deleteByType.value)
     }
 
     const toggleBatchSelect = (messageId: string) => {
@@ -367,32 +316,11 @@ export default defineComponent({
     }
 
     const handleBatchDeleteMessages = async () => {
-      if (!selectedBatchIds.value.length) {
-        return
-      }
-      await ElMessageBox.confirm(`确认删除选中的 ${selectedBatchIds.value.length} 条消息？`, "批量删除", { type: "warning" })
-      const res = await batchDeleteChatMessagesApi({ ids: [...selectedBatchIds.value] })
-      if (res.code === 0) {
-        ElMessage.success("批量删除成功")
-        selectedBatchIds.value = []
-        await loadTimeline(true)
-      } else {
-        ElMessage.error(res.msg || "批量删除失败")
-      }
+      if (await audit.batchDeleteMessages([...selectedBatchIds.value])) selectedBatchIds.value = []
     }
 
     const handleBatchRestoreMessages = async () => {
-      if (!selectedBatchIds.value.length) {
-        return
-      }
-      const res = await batchRestoreChatMessagesApi({ ids: [...selectedBatchIds.value] })
-      if (res.code === 0) {
-        ElMessage.success("批量恢复成功")
-        selectedBatchIds.value = []
-        await loadTimeline(true)
-      } else {
-        ElMessage.error(res.msg || "批量恢复失败")
-      }
+      if (await audit.batchRestoreMessages([...selectedBatchIds.value])) selectedBatchIds.value = []
     }
 
     const goUser = (userId: string) => router.push(`/user/profile/${userId}`)
@@ -416,17 +344,20 @@ export default defineComponent({
       timelineRef,
       selectedMessage,
       selectedMessageDetail,
+      detailDrawerVisible,
       deleteByType,
       batchMode,
       selectedBatchIds,
+      msgTypeOptions,
       hasMoreMessages,
       getMsgTypeLabel,
-      formatJson,
       reloadTimeline,
       loadMoreMessages,
       selectMessage,
       handleDeleteMessage,
       handleRestoreMessage,
+      handleDrawerDelete,
+      handleDrawerRestore,
       handleClearConversation,
       handleDeleteByType,
       toggleBatchSelect,
@@ -610,21 +541,12 @@ export default defineComponent({
     margin-bottom: 10px;
   }
 
-  .chat-audit-panel__json {
-    margin-top: 10px;
-    padding: 10px;
-    background: #1e1e1e;
-    color: #d4d4d4;
-    border-radius: 6px;
-    font-size: 11px;
-    max-height: 240px;
-    overflow: auto;
-    white-space: pre-wrap;
-    word-break: break-all;
-  }
-
   .chat-audit-panel__full-btn {
     width: 100%;
+  }
+
+  .detail-entry {
+    margin-top: 12px;
   }
 }
 </style>

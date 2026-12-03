@@ -15,348 +15,188 @@
   Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
-
-  beaver-manager-header-v1
 -->
 
-
 <template>
-  <div class="user-list-container">
-    <!-- 主内容卡片 -->
-    <el-card class="main-card">
-      <template #header>
-        <div class="card-header">
-          <div class="header-left">
-            <span class="card-title">用户列表</span>
-            <el-tag type="info" size="small">
-              共 {{ pagination.total }} 条数据
-            </el-tag>
-          </div>
-          <div class="header-right">
-            <el-button type="primary" @click="showCreateDialog = true">
-              <el-icon><Plus /></el-icon>
-              新增用户
-            </el-button>
-          </div>
-        </div>
+  <list-page
+    title="用户"
+    description="IM 账号、机器人账号与管理员创建的账号统一在此检索"
+    :search-fields="searchFields"
+    :search-model="searchForm"
+    :columns="columns"
+    :rows="userList"
+    :loading="loading"
+    :error="errorText"
+    :total="pagination.total"
+    :page="pagination.page"
+    :page-size="pagination.pageSize"
+    :selected-count="selectedUserIds.length"
+    row-key="id"
+    @search="handleSearch"
+    @reset="handleReset"
+    @retry="fetchUserList"
+    @selection-change="handleSelectionChange"
+    @update:page="handleCurrentChange"
+    @update:page-size="handleSizeChange"
+  >
+    <template #header-extra>
+      <el-tag type="info" size="small">共 {{ pagination.total }} 条</el-tag>
+    </template>
+
+    <template #header-actions>
+      <el-button type="primary" @click="openCreate">
+        <el-icon><Plus /></el-icon>新增用户
+      </el-button>
+    </template>
+
+    <template #search-extra>
+      <el-button link type="primary" @click="filterBanned">只看已禁用</el-button>
+    </template>
+
+    <template #toolbar="{ selectedCount }">
+      <template v-if="selectedCount > 0">
+        <span class="user-list__selected">已选 {{ selectedCount }} 项</span>
+        <el-button size="small" @click="askBatchStatus(1)">批量启用</el-button>
+        <el-button size="small" @click="askBatchStatus(2)">批量禁用</el-button>
+        <el-button size="small" type="danger" plain @click="askBatchDelete">批量删除</el-button>
       </template>
+    </template>
 
-      <!-- 搜索筛选区域 -->
-      <div class="search-section">
-        <el-form :model="searchForm" inline class="search-form">
-          <el-form-item label="关键词">
-            <el-input
-              v-model="searchForm.keyword"
-              placeholder="昵称/邮箱/手机号"
-              clearable
-              style="width: 200px"
-              @keyup.enter="handleSearch"
-            />
-          </el-form-item>
-          <el-form-item label="邮箱">
-            <el-input
-              v-model="searchForm.email"
-              placeholder="精确搜邮箱"
-              clearable
-              style="width: 200px"
-              @keyup.enter="handleSearch"
-            />
-          </el-form-item>
-          <el-form-item label="状态">
-            <el-select
-              v-model="searchForm.status"
-              placeholder="请选择状态"
-              clearable
-              style="width: 140px"
-            >
-              <el-option label="正常" :value="1" />
-              <el-option label="禁用" :value="2" />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="类型">
-            <el-select
-              v-model="searchForm.userType"
-              placeholder="请选择类型"
-              clearable
-              style="width: 140px"
-            >
-              <el-option label="普通用户" :value="1" />
-              <el-option label="推送机器人" :value="2" />
-              <el-option label="智能机器人" :value="3" />
-            </el-select>
-          </el-form-item>
-          <el-form-item label="来源">
-            <el-select
-              v-model="searchForm.source"
-              placeholder="请选择来源"
-              clearable
-              style="width: 140px"
-            >
-              <el-option label="注册" :value="1" />
-              <el-option label="管理员创建" :value="2" />
-              <el-option label="导入" :value="3" />
-            </el-select>
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" @click="handleSearch" :loading="loading">
-              <el-icon><Search /></el-icon>
-              搜索
-            </el-button>
-            <el-button @click="handleReset">
-              <el-icon><RefreshLeft /></el-icon>
-              重置
-            </el-button>
-            <el-button link type="primary" @click="filterBanned">已禁用用户</el-button>
-          </el-form-item>
-        </el-form>
-      </div>
+    <template #cell-avatar="{ row }">
+      <el-avatar :size="32" :src="row.avatar || undefined">
+        {{ (row.nickName || "?").slice(0, 1) }}
+      </el-avatar>
+    </template>
 
-      <!-- 批量操作栏 -->
-      <el-alert
-        v-if="selectedUserIds.length > 0"
-        type="info"
-        :closable="false"
-        class="batch-alert"
-      >
-        <template #title>
-          <div class="batch-content">
-            <span>已选择 <strong>{{ selectedUserIds.length }}</strong> 项</span>
-            <div class="batch-buttons">
-              <el-button type="success" size="small" @click="handleBatchEnable">
-                <el-icon><Check /></el-icon>
-                批量启用
-              </el-button>
-              <el-button type="warning" size="small" @click="handleBatchDisable">
-                <el-icon><Close /></el-icon>
-                批量禁用
-              </el-button>
-              <el-button type="danger" size="small" @click="handleBatchDelete">
-                <el-icon><Delete /></el-icon>
-                批量删除
-              </el-button>
-            </div>
-          </div>
-        </template>
-      </el-alert>
+    <template #cell-userType="{ row }">
+      <el-tag :type="getUserTypeTag(row.userType)" size="small" plain>
+        {{ getUserTypeText(row.userType) }}
+      </el-tag>
+    </template>
 
-      <!-- 数据表格 -->
-      <div class="table-section">
-        <el-table
-          :data="userList"
-          v-loading="loading"
-          @selection-change="handleSelectionChange"
-          stripe
-          border
-          style="width: 100%"
-        >
-          <el-table-column type="selection" width="50" />
-          <el-table-column prop="nickName" label="昵称" width="120" show-overflow-tooltip />
-          <el-table-column prop="avatar" label="头像" width="80" align="center">
-            <template #default="{ row }">
-              <el-avatar 
-                :src="row.avatar || ''" 
-                :size="40"
-              >
-              </el-avatar>
-            </template>
-          </el-table-column>
-          <el-table-column prop="email" label="邮箱" width="200" show-overflow-tooltip />
+    <template #cell-status="{ row }">
+      <el-tag :type="getStatusType(row.status)" size="small">
+        {{ getStatusText(row.status) }}
+      </el-tag>
+    </template>
 
-          <el-table-column prop="userType" label="类型" width="120" align="center">
-            <template #default="{ row }">
-              <el-tag :type="getUserTypeTag(row.userType)" size="small" plain>
-                {{ getUserTypeText(row.userType) }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column prop="status" label="状态" width="100" align="center">
-            <template #default="{ row }">
-              <el-tag :type="getStatusType(row.status)" size="small">
-                {{ getStatusText(row.status) }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column prop="source" label="来源" width="120" align="center">
-            <template #default="{ row }">
-              <el-tag :type="getSourceType(row.source)" size="small" plain>
-                {{ getSourceText(row.source) }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column prop="createTime" label="创建时间"  />
-          <el-table-column label="操作" fixed="right" align="center">
-            <template #default="{ row }">
-              <el-button size="small" type="success" @click="openUserProfile(row.id)">
-                用户360
-              </el-button>
-              <el-button size="small" type="primary" @click="handleEdit(row)">
-                <el-icon><Edit /></el-icon>
-                编辑
-              </el-button>
-              <el-button size="small" type="warning" @click="handleResetPassword(row)">
-                <el-icon><Key /></el-icon>
-                重置密码
-              </el-button>
-              <el-button size="small" type="danger" @click="handleDelete(row)">
-                <el-icon><Delete /></el-icon>
-                删除
-              </el-button>
-            </template>
-          </el-table-column>
-        </el-table>
+    <template #cell-source="{ row }">
+      <el-tag :type="getSourceType(row.source)" size="small" plain>
+        {{ getSourceText(row.source) }}
+      </el-tag>
+    </template>
 
-        <!-- 分页 -->
-        <div class="pagination-wrapper">
-          <el-pagination
-            :current-page="pagination.page"
-            :page-size="pagination.pageSize"
-            :total="pagination.total"
-            :page-sizes="[10, 20, 50, 100]"
-            layout="total, sizes, prev, pager, next, jumper"
-            @size-change="handleSizeChange"
-            @current-change="handleCurrentChange"
-          />
-        </div>
-      </div>
-    </el-card>
-
-    <!-- 创建/编辑用户弹窗 -->
-    <el-dialog
-      :title="isEdit ? '编辑用户' : '新增用户'"
-      v-model="showCreateDialog"
-      width="580px"
-      :close-on-click-modal="false"
-    >
-      <el-form
-        ref="userFormRef"
-        :model="userForm"
-        :rules="userFormRules"
-        label-width="100px"
-      >
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="昵称" prop="nickName">
-              <el-input v-model="userForm.nickName" placeholder="请输入昵称">
-                <template #prefix>
-                  <el-icon><User /></el-icon>
-                </template>
-              </el-input>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="邮箱" prop="email">
-              <el-input v-model="userForm.email" placeholder="请输入邮箱">
-                <template #prefix>
-                  <el-icon><Message /></el-icon>
-                </template>
-              </el-input>
-            </el-form-item>
-          </el-col>
-        </el-row>
-
-        <el-form-item label="密码" prop="password" v-if="!isEdit">
-          <el-input
-            v-model="userForm.password"
-            type="password"
-            placeholder="请输入密码"
-            show-password
-          >
-            <template #prefix>
-              <el-icon><Lock /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-
-        <el-form-item label="个性签名" prop="abstract">
-          <el-input
-            v-model="userForm.abstract"
-            type="textarea"
-            placeholder="请输入个性签名"
-            :rows="3"
-          />
-        </el-form-item>
-
-        <el-form-item label="状态" prop="status">
-          <el-radio-group v-model="userForm.status">
-            <el-radio :label="1">
-              正常
-            </el-radio>
-            <el-radio :label="2">
-              禁用
-            </el-radio>
-          </el-radio-group>
-        </el-form-item>
-      </el-form>
-
-      <template #footer>
-        <span class="dialog-footer">
-          <el-button @click="showCreateDialog = false">取消</el-button>
-          <el-button type="primary" :loading="submitting" @click="handleSubmit">
-            确定
+    <template #cell-actions="{ row }">
+      <div class="user-list__actions">
+        <el-button link type="primary" @click="openUserProfile(row.id)">用户 360</el-button>
+        <el-button link type="primary" @click="handleEdit(row)">编辑</el-button>
+        <el-dropdown trigger="click" @command="onRowCommand($event, row)">
+          <el-button link type="primary">
+            更多<el-icon class="user-list__caret"><ArrowDown /></el-icon>
           </el-button>
-        </span>
-      </template>
-    </el-dialog>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="reset-password">重置密码</el-dropdown-item>
+              <el-dropdown-item command="delete" divided>删除用户</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </div>
+    </template>
 
-    <!-- 重置密码弹窗 -->
-    <el-dialog
-      title="重置密码"
-      v-model="showPasswordDialog"
-      width="450px"
-      :close-on-click-modal="false"
-    >
-      <el-form
-        ref="passwordFormRef"
-        :model="passwordForm"
-        :rules="passwordFormRules"
-        label-width="100px"
-      >
-        <el-form-item label="新密码" prop="newPassword">
-          <el-input
-            v-model="passwordForm.newPassword"
-            type="password"
-            placeholder="请输入新密码"
-            show-password
-          >
-            <template #prefix>
-              <el-icon><Lock /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-        <el-form-item label="确认密码" prop="confirmPassword">
-          <el-input
-            v-model="passwordForm.confirmPassword"
-            type="password"
-            placeholder="请确认新密码"
-            show-password
-          >
-            <template #prefix>
-              <el-icon><Lock /></el-icon>
-            </template>
-          </el-input>
-        </el-form-item>
-      </el-form>
+    <template #empty>
+      <el-empty description="没有符合条件的用户">
+        <el-button @click="handleReset">清空筛选</el-button>
+      </el-empty>
+    </template>
+  </list-page>
 
-      <template #footer>
-        <span class="dialog-footer">
-          <el-button @click="showPasswordDialog = false">取消</el-button>
-          <el-button type="primary" :loading="submitting" @click="handlePasswordSubmit">
-            确定
-          </el-button>
-        </span>
-      </template>
-    </el-dialog>
-  </div>
+  <!-- 创建 / 编辑用户 -->
+  <el-dialog
+    v-model="showCreateDialog"
+    :title="isEdit ? '编辑用户' : '新增用户'"
+    width="560px"
+    :close-on-click-modal="false"
+  >
+    <el-form ref="userFormRef" :model="userForm" :rules="userFormRules" label-width="90px">
+      <el-form-item label="昵称" prop="nickName">
+        <el-input v-model="userForm.nickName" placeholder="请输入昵称" />
+      </el-form-item>
+      <el-form-item label="邮箱" prop="email">
+        <el-input v-model="userForm.email" placeholder="请输入邮箱" />
+      </el-form-item>
+      <el-form-item v-if="!isEdit" label="密码" prop="password">
+        <el-input v-model="userForm.password" type="password" show-password placeholder="请输入密码" />
+      </el-form-item>
+      <el-form-item label="个性签名" prop="abstract">
+        <el-input v-model="userForm.abstract" type="textarea" :rows="3" placeholder="可选" />
+      </el-form-item>
+      <el-form-item label="状态" prop="status">
+        <el-radio-group v-model="userForm.status">
+          <el-radio :value="1">正常</el-radio>
+          <el-radio :value="2">禁用</el-radio>
+        </el-radio-group>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button @click="showCreateDialog = false">取消</el-button>
+      <el-button type="primary" :loading="submitting" @click="handleSubmit">
+        {{ isEdit ? "保存" : "创建" }}
+      </el-button>
+    </template>
+  </el-dialog>
+
+  <!-- 重置密码 -->
+  <el-dialog
+    v-model="showPasswordDialog"
+    title="重置密码"
+    width="440px"
+    :close-on-click-modal="false"
+  >
+    <el-form ref="passwordFormRef" :model="passwordForm" :rules="passwordFormRules" label-width="90px">
+      <el-form-item label="新密码" prop="newPassword">
+        <el-input
+          v-model="passwordForm.newPassword"
+          type="password"
+          show-password
+          placeholder="至少 6 位"
+        />
+      </el-form-item>
+      <el-form-item label="确认密码" prop="confirmPassword">
+        <el-input
+          v-model="passwordForm.confirmPassword"
+          type="password"
+          show-password
+          placeholder="再输入一次"
+        />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button @click="showPasswordDialog = false">取消</el-button>
+      <el-button type="primary" :loading="submitting" @click="handlePasswordSubmit">确定</el-button>
+    </template>
+  </el-dialog>
+
+  <!-- 危险操作统一走同一个确认框 -->
+  <confirm-danger
+    v-model:visible="confirmState.visible"
+    :action="confirmState.action"
+    :target="confirmState.target"
+    :tip="confirmState.tip"
+    :danger="confirmState.danger"
+    :loading="confirmState.loading"
+    @confirm="runConfirm"
+  />
 </template>
-
 
 <script lang="ts">
 import type { FormInstance } from "element-plus"
 import type { IUserInfo } from "@/types/api/user"
-import type { IApiResponse } from "@/types/auth"
+import type { IListColumn, ISearchField } from "@/templates/listPage.types"
 
 import { MD5 } from "crypto-js"
-import { ElMessage, ElMessageBox } from "element-plus"
+import { ElMessage } from "element-plus"
+import { ArrowDown, Plus } from "@element-plus/icons-vue"
 import {
   batchDeleteUsersApi,
   batchUpdateUserStatusApi,
@@ -366,16 +206,21 @@ import {
   resetUserPasswordApi,
   updateUserApi
 } from "@/api/user"
+import ListPage from "@/templates/listPage.vue"
+import ConfirmDanger from "@/components/confirmDanger/index.vue"
+
 export default defineComponent({
+  name: "UserList",
+  components: { ListPage, ConfirmDanger, Plus, ArrowDown },
   setup() {
     const router = useRouter()
     const route = useRoute()
     const loading = ref(false)
     const submitting = ref(false)
+    const errorText = ref("")
     const userList = ref<IUserInfo[]>([])
     const selectedUserIds = ref<string[]>([])
 
-    // 搜索表单
     const searchForm = reactive({
       keyword: "",
       email: "",
@@ -384,19 +229,68 @@ export default defineComponent({
       userType: undefined as number | undefined
     })
 
-    // 分页数据
-    const pagination = reactive({
-      page: 1,
-      pageSize: 10,
-      total: 0
-    })
+    const pagination = reactive({ page: 1, pageSize: 20, total: 0 })
 
-    // 弹窗控制
+    const searchFields: ISearchField[] = [
+      { key: "keyword", label: "关键词", placeholder: "昵称 / 邮箱 / 手机号", width: 200 },
+      { key: "email", label: "邮箱", placeholder: "精确匹配", width: 190 },
+      {
+        key: "status",
+        label: "状态",
+        type: "select",
+        width: 120,
+        options: [
+          { label: "正常", value: 1 },
+          { label: "禁用", value: 2 }
+        ]
+      },
+      {
+        key: "userType",
+        label: "类型",
+        type: "select",
+        width: 130,
+        options: [
+          { label: "普通用户", value: 1 },
+          { label: "推送机器人", value: 2 },
+          { label: "智能机器人", value: 3 }
+        ]
+      },
+      {
+        key: "source",
+        label: "来源",
+        type: "select",
+        width: 130,
+        options: [
+          { label: "注册", value: 1 },
+          { label: "管理员创建", value: 2 },
+          { label: "导入", value: 3 }
+        ]
+      }
+    ]
+
+    const columns: IListColumn[] = [
+      { type: "selection", width: 46 },
+      { prop: "nickName", label: "昵称", minWidth: 130, showOverflowTooltip: true },
+      { prop: "avatar", label: "头像", slot: "avatar", width: 72, align: "center" },
+      { prop: "email", label: "邮箱", minWidth: 200, showOverflowTooltip: true },
+      { prop: "userType", label: "类型", slot: "userType", width: 110, align: "center" },
+      { prop: "status", label: "状态", slot: "status", width: 90, align: "center" },
+      { prop: "source", label: "来源", slot: "source", width: 110, align: "center" },
+      { prop: "createTime", label: "创建时间", width: 170 },
+      {
+        prop: "actions",
+        label: "操作",
+        slot: "actions",
+        width: 190,
+        fixed: "right",
+        align: "center"
+      }
+    ]
+
     const showCreateDialog = ref(false)
     const showPasswordDialog = ref(false)
     const isEdit = ref(false)
 
-    // 用户表单
     const userForm = reactive({
       id: "",
       nickName: "",
@@ -406,36 +300,27 @@ export default defineComponent({
       status: 1
     })
 
-    // 密码表单
-    const passwordForm = reactive({
-      userId: "",
-      newPassword: "",
-      confirmPassword: ""
-    })
+    const passwordForm = reactive({ userId: "", newPassword: "", confirmPassword: "" })
 
-    // 表单引用
     const userFormRef = ref<FormInstance | null>(null)
     const passwordFormRef = ref<FormInstance | null>(null)
 
-    // 表单验证规则
     const userFormRules = {
-      nickName: [
-        { required: true, message: "请输入昵称", trigger: "blur" }
-      ],
+      nickName: [{ required: true, message: "请输入昵称", trigger: "blur" }],
       email: [
         { required: true, message: "请输入邮箱", trigger: "blur" },
         { type: "email" as const, message: "邮箱格式不正确", trigger: "blur" }
       ],
       password: [
         { required: true, message: "请输入密码", trigger: "blur" },
-        { min: 6, message: "密码至少6位", trigger: "blur" }
+        { min: 6, message: "密码至少 6 位", trigger: "blur" }
       ]
     }
 
     const passwordFormRules = {
       newPassword: [
         { required: true, message: "请输入新密码", trigger: "blur" },
-        { min: 6, message: "密码至少6位", trigger: "blur" }
+        { min: 6, message: "密码至少 6 位", trigger: "blur" }
       ],
       confirmPassword: [
         { required: true, message: "请确认密码", trigger: "blur" },
@@ -452,73 +337,101 @@ export default defineComponent({
       ]
     }
 
-    // 获取用户列表
+    /* ---------------- 危险操作确认 ---------------- */
+    const confirmState = reactive({
+      visible: false,
+      action: "",
+      target: "",
+      tip: "",
+      danger: true,
+      loading: false
+    })
+    let confirmTask: (() => Promise<void>) | null = null
+
+    const askConfirm = (
+      opts: { action: string; target: string; tip?: string; danger?: boolean },
+      task: () => Promise<void>
+    ) => {
+      confirmState.action = opts.action
+      confirmState.target = opts.target
+      confirmState.tip = opts.tip || ""
+      confirmState.danger = opts.danger ?? true
+      confirmTask = task
+      confirmState.visible = true
+    }
+
+    const runConfirm = async () => {
+      if (!confirmTask) return
+      confirmState.loading = true
+      try {
+        await confirmTask()
+      } finally {
+        confirmState.loading = false
+        confirmState.visible = false
+        confirmTask = null
+      }
+    }
+
+    /* ---------------- 数据 ---------------- */
     const fetchUserList = async () => {
       loading.value = true
-      const response = await getUserListApi({
-        page: pagination.page,
-        pageSize: pagination.pageSize,
-        keyword: searchForm.keyword || undefined,
-        email: searchForm.email || undefined,
-        status: searchForm.status,
-        source: searchForm.source,
-        userType: searchForm.userType
-      })
-      loading.value = false
-      if (response.code === 0) {
-        userList.value = response.result.list || []
-        pagination.total = response.result.total || 0
-      } else {
-        ElMessage.error(response.msg || "获取用户列表失败")
+      errorText.value = ""
+      try {
+        const response = await getUserListApi({
+          page: pagination.page,
+          pageSize: pagination.pageSize,
+          keyword: searchForm.keyword || undefined,
+          email: searchForm.email || undefined,
+          status: searchForm.status,
+          source: searchForm.source,
+          userType: searchForm.userType
+        })
+        if (response.code === 0 && response.result) {
+          userList.value = response.result.list || []
+          pagination.total = response.result.total || 0
+        } else {
+          errorText.value = response.msg || "获取用户列表失败"
+        }
+      } catch (err) {
+        errorText.value = err instanceof Error ? err.message : "网络异常，请稍后重试"
+      } finally {
+        loading.value = false
       }
     }
 
-    // 工具函数
-    const getStatusType = (status: number) => {
-      return status === 1 ? "success" : "danger"
-    }
-
-    const getStatusText = (status: number) => {
-      return status === 1 ? "正常" : "禁用"
-    }
+    /* ---------------- 展示映射 ---------------- */
+    const getStatusType = (status: number) => (status === 1 ? "success" : "danger")
+    const getStatusText = (status: number) => (status === 1 ? "正常" : "禁用")
 
     const getSourceText = (source: number) => {
-      const sourceMap: Record<number, string> = {
-        1: "注册",
-        2: "管理员创建",
-        3: "导入"
-      }
-      return sourceMap[source] || "未知"
+      const map: Record<number, string> = { 1: "注册", 2: "管理员创建", 3: "导入" }
+      return map[source] || "未知"
     }
 
     const getSourceType = (source: number) => {
-      const typeMap: Record<number, "success" | "warning" | "info" | "danger" | undefined> = {
+      const map: Record<number, "success" | "warning" | "info" | "danger" | undefined> = {
         1: "info",
         2: "success",
         3: "warning"
       }
-      return typeMap[source] || "info"
+      return map[source] || "info"
     }
 
     const getUserTypeText = (userType: number) => {
-      const typeMap: Record<number, string> = {
-        1: "普通用户",
-        2: "推送机器人",
-        3: "智能机器人"
-      }
-      return typeMap[userType] || "未知"
+      const map: Record<number, string> = { 1: "普通用户", 2: "推送机器人", 3: "智能机器人" }
+      return map[userType] || "未知"
     }
 
     const getUserTypeTag = (userType: number) => {
-      const typeMap: Record<number, "success" | "warning" | "info" | "danger" | undefined> = {
+      const map: Record<number, "success" | "warning" | "info" | "danger" | undefined> = {
         1: "info",
         2: "warning",
         3: "success"
       }
-      return typeMap[userType] || "info"
+      return map[userType] || "info"
     }
 
-    // 事件处理
+    /* ---------------- 筛选与分页 ---------------- */
     const handleSearch = () => {
       pagination.page = 1
       fetchUserList()
@@ -546,12 +459,23 @@ export default defineComponent({
 
     const handleSizeChange = (size: number) => {
       pagination.pageSize = size
+      pagination.page = 1
       fetchUserList()
     }
 
     const handleCurrentChange = (page: number) => {
       pagination.page = page
       fetchUserList()
+    }
+
+    /* ---------------- 单行操作 ---------------- */
+    const openUserProfile = (userId: string) => {
+      router.push(`/user/profile/${userId}`)
+    }
+
+    const openCreate = () => {
+      resetUserForm()
+      showCreateDialog.value = true
     }
 
     const handleEdit = (row: IUserInfo) => {
@@ -568,15 +492,31 @@ export default defineComponent({
       showCreateDialog.value = true
     }
 
-    const handleDelete = async (row: IUserInfo) => {
-      await ElMessageBox.confirm(`确认删除用户「${row.nickName}」？`, "删除用户", { type: "warning" })
-      const response = await deleteUserApi(row.id)
-      if (response.code === 0) {
-        ElMessage.success("删除成功")
-        fetchUserList()
-      } else {
-        ElMessage.error(response.msg || "删除失败")
+    const onRowCommand = (command: string, row: IUserInfo) => {
+      if (command === "reset-password") {
+        handleResetPassword(row)
+      } else if (command === "delete") {
+        askDelete(row)
       }
+    }
+
+    const askDelete = (row: IUserInfo) => {
+      askConfirm(
+        {
+          action: "删除",
+          target: `用户「${row.nickName}」`,
+          tip: "账号及其会话关系将被清理，删除后无法恢复。"
+        },
+        async () => {
+          const response = await deleteUserApi(row.id)
+          if (response.code === 0) {
+            ElMessage.success("删除成功")
+            await fetchUserList()
+          } else {
+            ElMessage.error(response.msg || "删除失败")
+          }
+        }
+      )
     }
 
     const handleResetPassword = (row: IUserInfo) => {
@@ -585,36 +525,55 @@ export default defineComponent({
       showPasswordDialog.value = true
     }
 
-    const handleBatchDelete = async () => {
-      await ElMessageBox.confirm(`确认删除选中的 ${selectedUserIds.value.length} 个用户？`, "批量删除", { type: "warning" })
-      const response = await batchDeleteUsersApi({ ids: selectedUserIds.value })
-      if (response.code === 0) {
-        ElMessage.success("批量删除成功")
-        fetchUserList()
-      } else {
-        ElMessage.error(response.msg || "批量删除失败")
-      }
+    /* ---------------- 批量操作 ---------------- */
+    const askBatchDelete = () => {
+      const count = selectedUserIds.value.length
+      if (!count) return
+      askConfirm(
+        {
+          action: "批量删除",
+          target: `选中的 ${count} 个用户`,
+          tip: "账号及其会话关系将被清理，删除后无法恢复。"
+        },
+        async () => {
+          const response = await batchDeleteUsersApi({ ids: selectedUserIds.value })
+          if (response.code === 0) {
+            ElMessage.success("批量删除成功")
+            await fetchUserList()
+          } else {
+            ElMessage.error(response.msg || "批量删除失败")
+          }
+        }
+      )
     }
 
-    const handleBatchDisable = async () => {
-      await handleBatchUpdateStatus(2, "禁用")
+    const askBatchStatus = (status: number) => {
+      const count = selectedUserIds.value.length
+      if (!count) return
+      const label = status === 1 ? "批量启用" : "批量禁用"
+      askConfirm(
+        {
+          action: label,
+          target: `选中的 ${count} 个用户`,
+          tip: status === 1 ? "启用后账号立即可登录。" : "禁用后账号立即下线且无法登录。",
+          danger: status !== 1
+        },
+        async () => {
+          const response = await batchUpdateUserStatusApi({
+            ids: selectedUserIds.value,
+            status
+          })
+          if (response.code === 0) {
+            ElMessage.success(`${label}成功`)
+            await fetchUserList()
+          } else {
+            ElMessage.error(response.msg || `${label}失败`)
+          }
+        }
+      )
     }
 
-    const handleBatchEnable = async () => {
-      await handleBatchUpdateStatus(1, "启用")
-    }
-
-    const handleBatchUpdateStatus = async (status: number, action: string) => {
-      await ElMessageBox.confirm(`确认${action}选中的 ${selectedUserIds.value.length} 个用户？`, "批量操作", { type: "warning" })
-      const response = await batchUpdateUserStatusApi({ ids: selectedUserIds.value, status })
-      if (response.code === 0) {
-        ElMessage.success(`批量${action}成功`)
-        fetchUserList()
-      } else {
-        ElMessage.error(response.msg || `批量${action}失败`)
-      }
-    }
-
+    /* ---------------- 表单提交 ---------------- */
     const handleSubmit = async () => {
       if (!userFormRef.value) return
       await userFormRef.value.validate()
@@ -633,7 +592,7 @@ export default defineComponent({
       if (response.code === 0) {
         ElMessage.success(isEdit.value ? "更新成功" : "创建成功")
         showCreateDialog.value = false
-        fetchUserList()
+        await fetchUserList()
       } else {
         ElMessage.error(response.msg || (isEdit.value ? "更新失败" : "创建失败"))
       }
@@ -669,43 +628,30 @@ export default defineComponent({
     }
 
     const resetPasswordForm = () => {
-      Object.assign(passwordForm, {
-        userId: "",
-        newPassword: "",
-        confirmPassword: ""
-      })
+      Object.assign(passwordForm, { userId: "", newPassword: "", confirmPassword: "" })
     }
 
-    // 监听弹窗关闭
-    watch(showCreateDialog, (val) => {
+    watch(showCreateDialog, val => {
       if (!val) {
         resetUserForm()
         userFormRef.value?.resetFields()
       }
     })
 
-    watch(showPasswordDialog, (val) => {
+    watch(showPasswordDialog, val => {
       if (!val) {
         resetPasswordForm()
         passwordFormRef.value?.resetFields()
       }
     })
 
-    const openUserProfile = (userId: string) => {
-      router.push(`/user/profile/${userId}`)
-    }
-
     onMounted(() => {
       const q = route.query.keyword as string
       const qStatus = route.query.status as string
-      if (q) {
-        searchForm.keyword = q
-      }
+      if (q) searchForm.keyword = q
       if (qStatus) {
         const status = Number.parseInt(qStatus, 10)
-        if (!Number.isNaN(status)) {
-          searchForm.status = status
-        }
+        if (!Number.isNaN(status)) searchForm.status = status
       }
       fetchUserList()
     })
@@ -713,9 +659,12 @@ export default defineComponent({
     return {
       loading,
       submitting,
+      errorText,
       userList,
       selectedUserIds,
       searchForm,
+      searchFields,
+      columns,
       pagination,
       showCreateDialog,
       showPasswordDialog,
@@ -726,6 +675,7 @@ export default defineComponent({
       passwordFormRef,
       userFormRules,
       passwordFormRules,
+      confirmState,
       fetchUserList,
       getStatusType,
       getStatusText,
@@ -739,117 +689,37 @@ export default defineComponent({
       handleSelectionChange,
       handleSizeChange,
       handleCurrentChange,
+      openUserProfile,
+      openCreate,
       handleEdit,
-      handleDelete,
+      onRowCommand,
+      askDelete,
       handleResetPassword,
-      handleBatchDelete,
-      handleBatchDisable,
-      handleBatchEnable,
-      handleBatchUpdateStatus,
+      askBatchDelete,
+      askBatchStatus,
       handleSubmit,
       handlePasswordSubmit,
-      resetUserForm,
-      resetPasswordForm,
-      openUserProfile
+      runConfirm
     }
   }
 })
 </script>
 
-
 <style lang="less" scoped>
-.user-list-container {
-  height: 100%;
-  overflow-y: auto;
+.user-list__selected {
+  font-size: 13px;
+  color: var(--bm-text-2);
 }
 
-.main-card {
-  height: 100%;
+.user-list__actions {
   display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-
-  .card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-
-      .card-title {
-        font-size: 16px;
-        font-weight: 600;
-        color: #303133;
-      }
-    }
-  }
-
-  :deep(.el-card__body) {
-    flex: 1;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 
-.search-section {
-  padding: 16px 0;
-  border-bottom: 1px solid #ebeef5;
-  margin-bottom: 16px;
-  flex-shrink: 0;
-
-  .search-form {
-    width: 100%;
-    overflow-x: auto;
-  }
-}
-
-.batch-alert {
-  margin-bottom: 16px;
-  flex-shrink: 0;
-
-  .batch-content {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
-    .batch-buttons {
-      display: flex;
-      gap: 8px;
-    }
-  }
-}
-
-.table-section {
-  flex: 1;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-
-  .el-table {
-    flex: 1;
-  }
-
-  .pagination-wrapper {
-    flex-shrink: 0;
-    padding-top: 20px;
-  }
-}
-
-
-
-.pagination-wrapper {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 20px;
-}
-
-.dialog-footer {
-  .el-button {
-    margin-left: 10px;
-  }
+.user-list__caret {
+  margin-left: 2px;
+  font-size: 12px;
 }
 </style>

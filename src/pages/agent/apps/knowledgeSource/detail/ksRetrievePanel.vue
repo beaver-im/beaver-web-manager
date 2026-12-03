@@ -16,8 +16,6 @@
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
 
-  beaver-manager-header-v1
-
   知识源「召回测试」分区：对这个知识源集合（用户粘贴的在线文档引用）做一次真实检索，
   后端按相关度统一排序截断，结果与运行时扁平 knowledgeIds 的检索口径一致。
 -->

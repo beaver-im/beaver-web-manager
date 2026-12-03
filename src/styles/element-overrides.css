@@ -1,0 +1,124 @@
+/*
+ * 全局 Element Plus 主题覆盖：在 element-plus/dist/index.css 之后引入。
+ * 仅统一主题变量与控件圆角/边框，不改组件行为。
+ */
+
+:root {
+  --el-color-primary: #3370ff;
+  --el-color-primary-light-3: #709bff;
+  --el-color-primary-light-5: #99b8ff;
+  --el-color-primary-light-7: #c2d4ff;
+  --el-color-primary-light-8: #d7e3ff;
+  --el-color-primary-light-9: #ebf1ff;
+  --el-color-primary-dark-2: #295acc;
+
+  --el-color-danger: #f53f3f;
+  --el-color-success: #00b42a;
+  --el-color-warning: #ff7d00;
+
+  --el-text-color-primary: #1d2129;
+  --el-text-color-regular: #4e5969;
+  --el-text-color-secondary: #86909c;
+  --el-text-color-placeholder: #86909c;
+  --el-border-color: #e5e6eb;
+  --el-border-color-light: #e5e6eb;
+  --el-border-color-lighter: #f2f3f5;
+  --el-border-color-extra-light: #f7f8fa;
+
+  --el-fill-color-blank: #ffffff;
+  --el-fill-color-light: #f7f8fa;
+  --el-fill-color-lighter: #f7f8fa;
+  --el-bg-color: #ffffff;
+  --el-bg-color-page: #f7f8fa;
+
+  --el-border-radius-base: 6px;
+  --el-border-radius-small: 4px;
+  --el-border-radius-round: 20px;
+  --el-box-shadow-light: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --el-box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+
+/* 表格：只保留浅色横线，行高约 48px */
+.el-table {
+  --el-table-border-color: #e5e6eb;
+  --el-table-text-color: #1d2129;
+  --el-table-header-text-color: #4e5969;
+  --el-table-header-bg-color: #f7f8fa;
+  --el-table-row-hover-bg-color: #f7f8fa;
+  --el-table-current-row-bg-color: #e8f3ff;
+
+  font-size: 14px;
+}
+
+.el-table th.el-table__cell,
+.el-table td.el-table__cell {
+  border-right: none;
+  border-bottom: 1px solid var(--el-table-border-color);
+}
+
+.el-table th.el-table__cell > .cell,
+.el-table td.el-table__cell > .cell {
+  padding-top: 11px;
+  padding-bottom: 11px;
+  line-height: 22px;
+}
+
+/* 按钮 */
+.el-button {
+  border-radius: var(--el-border-radius-base);
+  font-weight: 400;
+}
+
+.el-button.is-round {
+  border-radius: var(--el-border-radius-round);
+}
+
+/* 输入框 / 下拉 / 文本域 */
+.el-input__wrapper,
+.el-select__wrapper,
+.el-textarea__inner {
+  border-radius: var(--el-border-radius-base);
+  box-shadow: 0 0 0 1px var(--el-border-color) inset;
+}
+
+.el-input__wrapper:hover,
+.el-select__wrapper:hover,
+.el-textarea__inner:hover {
+  box-shadow: 0 0 0 1px var(--el-color-primary-light-5) inset;
+}
+
+.el-input__wrapper.is-focus,
+.el-select__wrapper.is-focused,
+.el-textarea__inner:focus {
+  box-shadow: 0 0 0 1px var(--el-color-primary) inset;
+}
+
+/* 弹窗 / 卡片 / 标签 */
+.el-dialog {
+  border-radius: 12px;
+  box-shadow: var(--el-box-shadow);
+}
+
+.el-dialog__header {
+  padding: 16px 20px;
+}
+
+.el-dialog__body {
+  padding: 16px 20px;
+}
+
+.el-card {
+  border: 1px solid var(--el-border-color);
+  border-radius: 8px;
+  box-shadow: var(--el-box-shadow-light);
+}
+
+.el-tag {
+  border-radius: 4px;
+}
+
+/* 徽标使用语义色，边框与白底贴合浅色背景 */
+.el-badge__content {
+  border: 2px solid #ffffff;
+  background-color: #f53f3f;
+}

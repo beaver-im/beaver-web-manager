@@ -15,31 +15,36 @@
   Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
-
-  beaver-manager-header-v1
 -->
 
 <template>
   <div v-loading="loading" class="user-profile">
     <template v-if="profile">
-      <div class="user-profile__header">
-        <el-avatar :size="48" class="user-profile__avatar">{{ profile.nickName?.charAt(0) || "U" }}</el-avatar>
-        <div class="user-profile__header-info">
-          <h2 class="user-profile__title">{{ profile.nickName || profile.userId }}</h2>
-          <p class="user-profile__meta">{{ profile.userId }} · {{ profile.email || "无邮箱" }}</p>
-          <div class="user-profile__tags">
-            <el-tag :type="profile.status === 2 ? 'danger' : 'success'" size="small">
+      <!-- 实体头：身份 + 关键数字 + 主操作（封禁/解封），次级操作收进下拉 -->
+      <header class="user-profile__header">
+        <el-button link class="user-profile__back" @click="goBack">
+          <el-icon><ArrowLeft /></el-icon>返回
+        </el-button>
+
+        <el-avatar :size="52" class="user-profile__avatar">{{ profile.nickName?.charAt(0) || "U" }}</el-avatar>
+
+        <div class="user-profile__identity">
+          <div class="user-profile__title-row">
+            <h2 class="user-profile__title">{{ profile.nickName || profile.userId }}</h2>
+            <el-tag :type="profile.status === 2 ? 'danger' : 'success'" size="small" effect="dark">
               {{ profile.status === 2 ? "禁用" : "正常" }}
             </el-tag>
-            <el-tag type="info" size="small">
-              {{ data.friendTotal }} 好友 · {{ data.groupTotal }} 群 · {{ data.circleTotal }} 圈子 · {{ data.momentTotal }} 动态
-            </el-tag>
+          </div>
+          <p class="user-profile__meta">{{ profile.userId }} · {{ profile.email || "无邮箱" }}</p>
+          <div class="user-profile__stats">
+            <span class="user-profile__stat"><strong>{{ data.friendTotal }}</strong> 好友</span>
+            <span class="user-profile__stat"><strong>{{ data.groupTotal }}</strong> 群聊</span>
+            <span class="user-profile__stat"><strong>{{ data.circleTotal }}</strong> 圈子</span>
+            <span class="user-profile__stat"><strong>{{ data.momentTotal }}</strong> 动态</span>
           </div>
         </div>
-        <div class="user-profile__header-actions">
-          <el-button @click="goBack">返回</el-button>
-          <el-button @click="extraDrawerVisible = true">更多资料</el-button>
-          <el-button @click="goAppeals">申诉</el-button>
+
+        <div class="user-profile__actions">
           <el-button
             v-if="profile.status === 2"
             type="success"
@@ -49,166 +54,238 @@
             解封账号
           </el-button>
           <el-button v-else type="danger" :loading="controlLoading" @click="handleBan">封禁账号</el-button>
-        </div>
-      </div>
 
-      <div class="user-profile__body">
-        <aside class="user-profile__relations">
-          <div class="user-profile__relations-head">
-            <el-radio-group v-model="relationMode" size="small" class="user-profile__mode" @change="onModeChange">
-              <el-radio-button value="private">私聊</el-radio-button>
-              <el-radio-button value="groups">群聊</el-radio-button>
-              <el-radio-button value="circles">圈子</el-radio-button>
-              <el-radio-button value="moments">动态</el-radio-button>
-              <el-radio-button value="emojis">表情</el-radio-button>
-            </el-radio-group>
-            <el-input
-              v-model="relationKeyword"
-              placeholder="搜索名称 / ID"
-              clearable
-              size="small"
-              class="user-profile__search"
-            />
-            <el-button v-if="relationMode === 'private'" link type="primary" size="small" @click="friendRequestsVisible = true">
-              好友申请
+          <el-dropdown trigger="click" @command="onMoreCommand">
+            <el-button>
+              更多<el-icon class="el-icon--right"><ArrowDown /></el-icon>
             </el-button>
-          </div>
-
-          <div v-loading="sidebarLoading" class="user-profile__relation-list">
-            <template v-if="relationMode === 'private' || relationMode === 'groups'">
-              <div
-                v-for="item in filteredRelations"
-                :key="item.key"
-                class="user-profile__relation-item"
-                :class="{ active: activeRelation?.key === item.key }"
-                @click="selectRelation(item)"
-              >
-                <div class="user-profile__relation-top">
-                  <el-tag size="small" :type="item.conversationType === 1 ? 'primary' : 'success'">
-                    {{ item.conversationType === 1 ? "私聊" : "群聊" }}
-                  </el-tag>
-                  <span v-if="item.lastMessageTime" class="user-profile__relation-time">{{ formatTime(item.lastMessageTime) }}</span>
-                </div>
-                <div class="user-profile__relation-title">{{ item.title }}</div>
-                <div class="user-profile__relation-preview">{{ item.subtitle }}</div>
-                <div v-if="item.messageCount != null" class="user-profile__relation-meta">{{ item.messageCount }} 条消息</div>
-                <div class="user-profile__relation-actions" @click.stop>
-                  <el-button v-if="item.peerUserId" link type="primary" size="small" @click="goUser(item.peerUserId)">用户360</el-button>
-                </div>
-              </div>
-              <el-empty v-if="!sidebarLoading && !filteredRelations.length" :description="emptyRelationHint" :image-size="64" />
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="appeals">申诉记录</el-dropdown-item>
+                <el-dropdown-item command="friendRequests">好友申请</el-dropdown-item>
+                <el-dropdown-item command="compliance">举报与黑名单</el-dropdown-item>
+              </el-dropdown-menu>
             </template>
+          </el-dropdown>
+        </div>
+      </header>
 
-            <template v-else-if="relationMode === 'circles'">
-              <div
-                v-for="c in filteredCircles"
-                :key="c.circleId"
-                class="user-profile__relation-item"
-                :class="{ active: activeCircleId === c.circleId }"
-                @click="selectCircle(c.circleId)"
-              >
-                <div class="user-profile__relation-top">
-                  <el-tag size="small" :type="c.isDeleted ? 'danger' : 'success'">{{ c.isDeleted ? "已解散" : "正常" }}</el-tag>
-                  <el-tag size="small" type="info">{{ roleLabel(c.role) }}</el-tag>
-                </div>
-                <div class="user-profile__relation-title">{{ c.name || c.circleId }}</div>
-                <div class="user-profile__relation-meta">{{ c.memberCount }} 成员 · {{ c.postCount }} 帖子</div>
+      <!-- 单层 Tab：资料 / 关系 / 合规 -->
+      <el-tabs v-model="activeTab" class="user-profile__tabs" @tab-change="onTabChange">
+        <!-- 资料：基础信息 / 标签 / 来源 / 时间 -->
+        <el-tab-pane label="资料" name="profile">
+          <div class="user-profile__profile">
+            <div v-loading="loading" class="user-profile__card">
+              <h3 class="user-profile__card-title">基础信息</h3>
+              <el-descriptions :column="2" border size="small">
+                <el-descriptions-item label="用户ID">{{ profile.userId }}</el-descriptions-item>
+                <el-descriptions-item label="昵称">{{ profile.nickName || "-" }}</el-descriptions-item>
+                <el-descriptions-item label="邮箱">{{ profile.email || "-" }}</el-descriptions-item>
+                <el-descriptions-item label="个性签名">{{ profile.abstract || "-" }}</el-descriptions-item>
+                <el-descriptions-item label="来源">{{ sourceLabel(profile.source) }}</el-descriptions-item>
+                <el-descriptions-item label="创建时间">{{ formatTime(profile.createTime) || "-" }}</el-descriptions-item>
+              </el-descriptions>
+            </div>
+
+            <div class="user-profile__card">
+              <h3 class="user-profile__card-title">标签</h3>
+              <div class="user-profile__tag-list">
+                <el-tag :type="profile.status === 2 ? 'danger' : 'success'" size="small">
+                  {{ profile.status === 2 ? "已禁用" : "正常" }}
+                </el-tag>
+                <el-tag type="info" size="small">{{ sourceLabel(profile.source) }}</el-tag>
+                <el-tag type="info" size="small">{{ data.sessionTotal }} 个会话</el-tag>
               </div>
-              <el-empty v-if="!sidebarLoading && !circleList.length" description="该用户暂无圈子" :image-size="64" />
-            </template>
-
-            <template v-else-if="relationMode === 'moments'">
-              <div
-                v-for="m in filteredMoments"
-                :key="m.momentId"
-                class="user-profile__relation-item"
-                :class="{ active: activeMomentId === m.momentId }"
-                @click="selectMoment(m.momentId)"
-              >
-                <div class="user-profile__relation-top">
-                  <el-tag size="small" :type="m.isDeleted ? 'danger' : 'success'">{{ m.isDeleted ? "已删" : "正常" }}</el-tag>
-                  <span class="user-profile__relation-time">{{ formatTime(m.createdAt) }}</span>
-                </div>
-                <div class="user-profile__relation-title">{{ m.content || m.momentId }}</div>
-                <div class="user-profile__relation-meta">{{ m.commentCount }} 评论 · {{ m.likeCount }} 点赞</div>
-              </div>
-              <el-empty v-if="!sidebarLoading && !momentList.length" description="该用户暂无动态" :image-size="64" />
-            </template>
-
-            <template v-else-if="relationMode === 'emojis'">
-              <div
-                v-for="e in filteredEmojis"
-                :key="e.id"
-                class="user-profile__relation-item"
-                :class="{ active: activeEmoji?.id === e.id }"
-                @click="selectEmoji(e)"
-              >
-                <div class="user-profile__relation-title">{{ e.title }}</div>
-                <div class="user-profile__relation-meta">{{ e.createTime }}</div>
-              </div>
-              <el-empty v-if="!sidebarLoading && !emojiList.length" description="该用户暂无表情" :image-size="64" />
-            </template>
-          </div>
-        </aside>
-
-        <ChatAuditPanel
-          v-if="relationMode === 'private'"
-          :conversation-id="activeConversationId"
-          :title="activeConversationTitle"
-          :participant-names="activeParticipantNames"
-          @cleared="loadRelations"
-        />
-        <UserGroupPanel
-          v-else-if="relationMode === 'groups' && activeGroupId"
-          :group-id="activeGroupId"
-          :conversation-id="activeConversationId || ''"
-          @go-user="goUser"
-          @changed="loadRelations"
-        />
-        <UserCirclePanel
-          v-else-if="relationMode === 'circles'"
-          :circle-id="activeCircleId"
-          @go-user="goUser"
-          @changed="onCircleChanged"
-        />
-        <UserMomentPanel
-          v-else-if="relationMode === 'moments'"
-          :moment-id="activeMomentId"
-          @deleted="onMomentDeleted"
-          @go-user="goUser"
-        />
-        <UserEmojiPanel
-          v-else-if="relationMode === 'emojis'"
-          :emoji="activeEmoji"
-          @deleted="onEmojiDeleted"
-        />
-      </div>
-    </template>
-    <el-empty v-else-if="!loading" description="用户不存在或加载失败" />
-
-    <el-drawer v-model="extraDrawerVisible" title="更多资料" size="520px">
-      <el-tabs v-model="extraTab">
-        <el-tab-pane label="举报" name="reports">
-          <div v-for="r in data.reports" :key="r.id" class="user-profile__extra-item">
-            <p>{{ targetTypeLabel(r.targetType) }} · {{ r.targetId }}</p>
-            <div class="user-profile__extra-meta">
-              <span>{{ r.createdAt }}</span>
             </div>
           </div>
-          <el-empty v-if="!data.reports.length" description="暂无举报" />
         </el-tab-pane>
-        <el-tab-pane label="黑名单" name="blocks">
-          <div v-for="b in data.blocks" :key="b.id" class="user-profile__extra-item">
-            <p>{{ b.blockedUserName }} ({{ b.blockedUserId }})</p>
-            <div class="user-profile__extra-meta">
-              <span>{{ b.createTime }}</span>
-              <el-button link type="primary" @click="goUser(b.blockedUserId)">用户360</el-button>
-            </div>
+
+        <!-- 关系：左列表 + 右详情；五种关系由顶部下拉筛选切换 -->
+        <el-tab-pane label="关系" name="relation">
+          <div class="user-profile__body">
+            <aside class="user-profile__relations">
+              <div class="user-profile__relations-head">
+                <el-select v-model="relationMode" size="small" class="user-profile__mode" @change="onModeChange">
+                  <el-option label="私聊" value="private" />
+                  <el-option label="群聊" value="groups" />
+                  <el-option label="圈子" value="circles" />
+                  <el-option label="动态" value="moments" />
+                  <el-option label="表情" value="emojis" />
+                </el-select>
+                <el-input
+                  v-model="relationKeyword"
+                  placeholder="搜索名称 / ID"
+                  clearable
+                  size="small"
+                  class="user-profile__search"
+                />
+                <el-button v-if="relationMode === 'private'" link type="primary" size="small" @click="friendRequestsVisible = true">
+                  好友申请
+                </el-button>
+              </div>
+
+              <div v-loading="sidebarLoading" class="user-profile__relation-list">
+                <template v-if="relationMode === 'private' || relationMode === 'groups'">
+                  <div
+                    v-for="item in filteredRelations"
+                    :key="item.key"
+                    class="user-profile__relation-item"
+                    :class="{ active: activeRelation?.key === item.key }"
+                    @click="selectRelation(item)"
+                  >
+                    <div class="user-profile__relation-top">
+                      <el-tag size="small" :type="item.conversationType === 1 ? 'primary' : 'success'">
+                        {{ item.conversationType === 1 ? "私聊" : "群聊" }}
+                      </el-tag>
+                      <span v-if="item.lastMessageTime" class="user-profile__relation-time">{{ formatTime(item.lastMessageTime) }}</span>
+                    </div>
+                    <div class="user-profile__relation-title">{{ item.title }}</div>
+                    <div class="user-profile__relation-preview">{{ item.subtitle }}</div>
+                    <div v-if="item.messageCount != null" class="user-profile__relation-meta">{{ item.messageCount }} 条消息</div>
+                    <div class="user-profile__relation-actions" @click.stop>
+                      <el-button v-if="item.peerUserId" link type="primary" size="small" @click="goUser(item.peerUserId)">用户360</el-button>
+                    </div>
+                  </div>
+                  <el-empty v-if="!sidebarLoading && !filteredRelations.length" :description="emptyRelationHint" :image-size="64" />
+                </template>
+
+                <template v-else-if="relationMode === 'circles'">
+                  <div
+                    v-for="c in filteredCircles"
+                    :key="c.circleId"
+                    class="user-profile__relation-item"
+                    :class="{ active: activeCircleId === c.circleId }"
+                    @click="selectCircle(c.circleId)"
+                  >
+                    <div class="user-profile__relation-top">
+                      <el-tag size="small" :type="c.isDeleted ? 'danger' : 'success'">{{ c.isDeleted ? "已解散" : "正常" }}</el-tag>
+                      <el-tag size="small" type="info">{{ roleLabel(c.role || 0) }}</el-tag>
+                    </div>
+                    <div class="user-profile__relation-title">{{ c.name || c.circleId }}</div>
+                    <div class="user-profile__relation-meta">{{ c.memberCount }} 成员 · {{ c.postCount }} 帖子</div>
+                  </div>
+                  <el-empty v-if="!sidebarLoading && !circleList.length" description="该用户暂无圈子" :image-size="64" />
+                </template>
+
+                <template v-else-if="relationMode === 'moments'">
+                  <div
+                    v-for="m in filteredMoments"
+                    :key="m.momentId"
+                    class="user-profile__relation-item"
+                    :class="{ active: activeMomentId === m.momentId }"
+                    @click="selectMoment(m.momentId)"
+                  >
+                    <div class="user-profile__relation-top">
+                      <el-tag size="small" :type="m.isDeleted ? 'danger' : 'success'">{{ m.isDeleted ? "已删" : "正常" }}</el-tag>
+                      <span class="user-profile__relation-time">{{ formatTime(m.createdAt) }}</span>
+                    </div>
+                    <div class="user-profile__relation-title">{{ m.content || m.momentId }}</div>
+                    <div class="user-profile__relation-meta">{{ m.commentCount }} 评论 · {{ m.likeCount }} 点赞</div>
+                  </div>
+                  <el-empty v-if="!sidebarLoading && !momentList.length" description="该用户暂无动态" :image-size="64" />
+                </template>
+
+                <template v-else-if="relationMode === 'emojis'">
+                  <div
+                    v-for="e in filteredEmojis"
+                    :key="e.emojiId"
+                    class="user-profile__relation-item"
+                    :class="{ active: activeEmoji?.emojiId === e.emojiId }"
+                    @click="selectEmoji(e)"
+                  >
+                    <div class="user-profile__relation-title">{{ e.title }}</div>
+                    <div class="user-profile__relation-meta">{{ e.createTime }}</div>
+                  </div>
+                  <el-empty v-if="!sidebarLoading && !emojiList.length" description="该用户暂无表情" :image-size="64" />
+                </template>
+              </div>
+            </aside>
+
+            <ChatAuditPanel
+              v-if="relationMode === 'private'"
+              :conversation-id="activeConversationId"
+              :title="activeConversationTitle"
+              :participant-names="activeParticipantNames"
+              @cleared="loadRelations"
+            />
+            <UserGroupPanel
+              v-else-if="relationMode === 'groups' && activeGroupId"
+              :group-id="activeGroupId"
+              :conversation-id="activeConversationId || ''"
+              @go-user="goUser"
+              @changed="loadRelations"
+            />
+            <UserCirclePanel
+              v-else-if="relationMode === 'circles'"
+              :circle-id="activeCircleId"
+              @go-user="goUser"
+              @changed="onCircleChanged"
+            />
+            <UserMomentPanel
+              v-else-if="relationMode === 'moments'"
+              :moment-id="activeMomentId"
+              @deleted="onMomentDeleted"
+              @go-user="goUser"
+            />
+            <UserEmojiPanel
+              v-else-if="relationMode === 'emojis'"
+              :emoji="activeEmoji"
+              @deleted="onEmojiDeleted"
+            />
           </div>
-          <el-empty v-if="!data.blocks.length" description="暂无拉黑" />
+        </el-tab-pane>
+
+        <!-- 合规：举报 / 黑名单 / 好友申请 / 申诉，原先散在抽屉和弹窗 -->
+        <el-tab-pane label="合规" name="compliance">
+          <div class="user-profile__compliance">
+            <section class="user-profile__card">
+              <div class="user-profile__card-head">
+                <h3 class="user-profile__card-title">举报记录（{{ data.reports.length }}）</h3>
+              </div>
+              <div v-for="r in data.reports" :key="r.id" class="user-profile__extra-item">
+                <p>{{ targetTypeLabel(r.targetType) }} · {{ r.targetId }}</p>
+                <div class="user-profile__extra-meta">
+                  <span>{{ r.createdAt }}</span>
+                </div>
+              </div>
+              <el-empty v-if="!data.reports.length" description="暂无举报" :image-size="60" />
+            </section>
+
+            <section class="user-profile__card">
+              <div class="user-profile__card-head">
+                <h3 class="user-profile__card-title">黑名单（{{ data.blocks.length }}）</h3>
+              </div>
+              <div v-for="b in data.blocks" :key="b.id" class="user-profile__extra-item">
+                <p>{{ b.blockedUserName }} ({{ b.blockedUserId }})</p>
+                <div class="user-profile__extra-meta">
+                  <span>{{ b.createTime }}</span>
+                  <el-button link type="primary" @click="goUser(b.blockedUserId)">用户360</el-button>
+                </div>
+              </div>
+              <el-empty v-if="!data.blocks.length" description="暂无拉黑" :image-size="60" />
+            </section>
+
+            <section class="user-profile__card">
+              <div class="user-profile__card-head">
+                <h3 class="user-profile__card-title">好友申请</h3>
+                <el-button type="primary" plain size="small" @click="goFriendRequests">查看好友申请</el-button>
+              </div>
+              <p class="user-profile__card-hint">该用户发出与收到的好友申请记录，可在弹窗中逐条审核。</p>
+            </section>
+
+            <section class="user-profile__card">
+              <div class="user-profile__card-head">
+                <h3 class="user-profile__card-title">申诉</h3>
+                <el-button type="primary" plain size="small" @click="goAppeals">查看申诉记录</el-button>
+              </div>
+              <p class="user-profile__card-hint">跳转安全中心的申诉列表，按用户 ID 过滤该用户的申诉。</p>
+            </section>
+          </div>
         </el-tab-pane>
       </el-tabs>
-    </el-drawer>
+    </template>
+
+    <el-empty v-else-if="!loading" description="用户不存在或加载失败" />
 
     <UserFriendRequestsDialog v-model:visible="friendRequestsVisible" :user-id="userId" />
   </div>
@@ -221,6 +298,7 @@ import type { IEmojiInfo } from "@/types/api/emoji"
 import type { IFriendInfo } from "@/types/api/friend"
 import type { MomentInfo } from "@/types/api/moment"
 import type { IGetUserOperationsProfileRes } from "@/types/api/operations"
+import { ArrowDown, ArrowLeft } from "@element-plus/icons-vue"
 import { ElMessage, ElMessageBox } from "element-plus"
 import { getUserOperationsProfileApi } from "@/api/operations"
 import { executeUserControlApi } from "@/api/moderation"
@@ -238,6 +316,10 @@ import UserMomentPanel from "./components/userMomentPanel.vue"
 import { buildGroupConversationCandidates, buildPrivateConversationId } from "@/utils/conversation"
 
 type RelationMode = "private" | "groups" | "circles" | "moments" | "emojis"
+type ProfileTab = "profile" | "relation" | "compliance"
+
+const TAB_VALUES: ProfileTab[] = ["profile", "relation", "compliance"]
+const RELATION_VALUES: RelationMode[] = ["private", "groups", "circles", "moments", "emojis"]
 
 interface IRelationItem {
   key: string
@@ -261,7 +343,17 @@ const emptyData = (): IGetUserOperationsProfileRes => ({
 })
 
 export default defineComponent({
-  components: { ChatAuditPanel, UserMomentPanel, UserEmojiPanel, UserGroupPanel, UserCirclePanel, UserFriendRequestsDialog },
+  name: "UserProfile",
+  components: {
+    ArrowDown,
+    ArrowLeft,
+    ChatAuditPanel,
+    UserMomentPanel,
+    UserEmojiPanel,
+    UserGroupPanel,
+    UserCirclePanel,
+    UserFriendRequestsDialog
+  },
   setup() {
     const route = useRoute()
     const router = useRouter()
@@ -270,6 +362,8 @@ export default defineComponent({
     const controlLoading = ref(false)
     const data = ref<IGetUserOperationsProfileRes>(emptyData())
 
+    // 页面唯一 query：?tab=profile|relation|compliance&id=<userId>；旧 query 仅在读取时映射
+    const activeTab = ref<ProfileTab>("profile")
     const relationMode = ref<RelationMode>("private")
     const relationKeyword = ref("")
     const relationItems = ref<IRelationItem[]>([])
@@ -284,11 +378,9 @@ export default defineComponent({
     const emojiList = ref<IEmojiInfo[]>([])
     const activeEmoji = ref<IEmojiInfo | null>(null)
 
-    const extraDrawerVisible = ref(false)
-    const extraTab = ref("reports")
     const friendRequestsVisible = ref(false)
 
-    const userId = computed(() => route.params.userId as string)
+    const userId = computed(() => (route.params.userId || route.query.id || "") as string)
     const profile = computed(() => data.value.profile?.userId ? data.value.profile : null)
 
     const activeConversationId = computed(() => activeRelation.value?.conversationId || null)
@@ -348,7 +440,7 @@ export default defineComponent({
       if (!kw) return emojiList.value
       return emojiList.value.filter(e =>
         (e.title || "").toLowerCase().includes(kw) ||
-        e.id.toLowerCase().includes(kw)
+        e.emojiId.toLowerCase().includes(kw)
       )
     })
 
@@ -359,6 +451,11 @@ export default defineComponent({
       } catch {
         return t
       }
+    }
+
+    const sourceLabel = (source: number) => {
+      const map: Record<number, string> = { 1: "注册", 2: "管理员创建", 3: "导入" }
+      return map[source] || `来源${source}`
     }
 
     const targetTypeLabel = (t: number) => {
@@ -559,39 +656,46 @@ export default defineComponent({
       }
     }
 
+    /** 旧 query 只在读取时映射到新结构，不再向外写兼容参数 */
     const applyRouteQuery = () => {
+      const qTab = route.query.tab as string
+      if (TAB_VALUES.includes(qTab as ProfileTab)) {
+        activeTab.value = qTab as ProfileTab
+      }
+
       const qRelation = route.query.relation as string
-      if (qRelation === "private" || qRelation === "groups" || qRelation === "circles" || qRelation === "moments" || qRelation === "emojis") {
-        relationMode.value = qRelation
+      if (RELATION_VALUES.includes(qRelation as RelationMode)) {
+        relationMode.value = qRelation as RelationMode
+        activeTab.value = "relation"
       }
-      if (qRelation === "friends") {
+      if (qRelation === "friends" || qRelation === "sessions") {
         relationMode.value = "private"
-      }
-      if (qRelation === "sessions") {
-        relationMode.value = "private"
+        activeTab.value = "relation"
       }
 
       const qMomentId = route.query.momentId as string
       if (qMomentId) {
         relationMode.value = "moments"
         activeMomentId.value = qMomentId
+        activeTab.value = "relation"
       }
 
       const qExtra = route.query.extra as string
       if (qExtra === "blocks" || qExtra === "reports") {
-        extraTab.value = qExtra
-        extraDrawerVisible.value = true
+        activeTab.value = "compliance"
       }
 
       const qCircleId = route.query.circleId as string
       if (qCircleId) {
         relationMode.value = "circles"
         activeCircleId.value = qCircleId
+        activeTab.value = "relation"
       }
 
       const qGroupId = route.query.groupId as string
       if (qGroupId) {
         relationMode.value = "groups"
+        activeTab.value = "relation"
         const found = relationItems.value.find(i => i.groupId === qGroupId)
         if (found) activeRelation.value = found
       }
@@ -603,9 +707,11 @@ export default defineComponent({
         if (found) {
           activeRelation.value = found
           relationMode.value = found.conversationType === 1 ? "private" : "groups"
+          activeTab.value = "relation"
         }
       } else if (qPeerId) {
         relationMode.value = "private"
+        activeTab.value = "relation"
         const found = relationItems.value.find(i => i.peerUserId === qPeerId)
         if (found) activeRelation.value = found
       }
@@ -632,15 +738,24 @@ export default defineComponent({
           await loadEmojis()
         }
         if ((relationMode.value === "private" || relationMode.value === "groups") && !activeRelation.value) {
-          const list = relationMode.value === "private"
-            ? filteredRelations.value
-            : filteredRelations.value
+          const list = filteredRelations.value
           if (list.length) activeRelation.value = list[0]
         }
       } else {
         ElMessage.error(res.msg || "加载用户360失败")
         data.value = emptyData()
       }
+    }
+
+    const onTabChange = (name: string | number) => {
+      activeTab.value = name as ProfileTab
+      router.replace({ query: { ...route.query, tab: name } })
+    }
+
+    const onMoreCommand = (command: string) => {
+      if (command === "appeals") goAppeals()
+      else if (command === "friendRequests") goFriendRequests()
+      else if (command === "compliance") onTabChange("compliance")
     }
 
     const doControl = async (action: string, label: string) => {
@@ -668,150 +783,233 @@ export default defineComponent({
     const goUser = (id: string) => router.push(`/user/profile/${id}`)
 
     watch(userId, loadProfile, { immediate: true })
+    watch(() => route.query.tab, (tab) => {
+      const value = tab as ProfileTab
+      if (TAB_VALUES.includes(value) && value !== activeTab.value) activeTab.value = value
+    })
 
     return {
       loading, sidebarLoading, controlLoading, data, profile, userId,
-      relationMode, relationKeyword, filteredRelations, activeRelation,
+      activeTab, relationMode, relationKeyword, filteredRelations, activeRelation,
       momentList, filteredMoments, activeMomentId,
       circleList, filteredCircles, activeCircleId,
       emojiList, filteredEmojis, activeEmoji,
       activeConversationId, activeGroupId, activeConversationTitle, activeParticipantNames,
-      emptyRelationHint, extraDrawerVisible, extraTab, friendRequestsVisible,
-      formatTime, targetTypeLabel, roleLabel,
+      emptyRelationHint, friendRequestsVisible,
+      formatTime, sourceLabel, targetTypeLabel, roleLabel,
       selectRelation, selectMoment, selectCircle, selectEmoji, loadRelations, onModeChange,
       onMomentDeleted, onCircleChanged, onEmojiDeleted,
-      handleBan, handleUnban,
+      onTabChange, onMoreCommand, handleBan, handleUnban,
       goBack, goAppeals, goFriendRequests, goUser
     }
   }
 })
 </script>
 
-<style lang="less">
+<style lang="less" scoped>
 .user-profile {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 100px);
-  padding: 12px;
+  gap: 12px;
+  padding: 16px;
   box-sizing: border-box;
 
-  .user-profile__header {
+  &__header {
+    position: relative;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 16px;
-    padding: 12px 16px;
-    background: #fff;
-    border-radius: 8px;
-    margin-bottom: 12px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    padding: 16px 20px;
+    background: var(--el-bg-color);
+    border: 1px solid var(--el-border-color-lighter);
+    border-radius: 12px;
     flex-shrink: 0;
   }
 
-  .user-profile__header-info {
+  &__back {
+    position: absolute;
+    top: 6px;
+    left: 12px;
+    height: auto;
+  }
+
+  &__identity {
     flex: 1;
+    min-width: 0;
+  }
 
-    .user-profile__title {
-      margin: 0 0 4px;
-      font-size: 18px;
-    }
+  &__title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
 
-    .user-profile__meta {
-      margin: 0 0 8px;
-      color: #606266;
-      font-size: 13px;
-    }
+  &__title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+  }
 
-    .user-profile__tags {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+  &__meta {
+    margin: 4px 0 8px;
+    font-size: 13px;
+    color: var(--el-text-color-secondary);
+  }
+
+  &__stats {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  &__stat {
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+
+    strong {
+      font-size: 15px;
+      color: var(--el-text-color-primary);
+      margin-right: 2px;
     }
   }
 
-  .user-profile__header-actions {
+  &__actions {
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
     gap: 8px;
     flex-shrink: 0;
-    justify-content: flex-end;
   }
 
-  .user-profile__body {
+  &__tabs {
     flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+
+    :deep(.el-tabs__content) {
+      flex: 1;
+      min-height: 0;
+    }
+
+    :deep(.el-tab-pane) {
+      height: 100%;
+    }
+  }
+
+  &__profile {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px 0;
+  }
+
+  &__card {
+    padding: 16px;
+    background: var(--el-bg-color);
+    border: 1px solid var(--el-border-color-lighter);
+    border-radius: 12px;
+  }
+
+  &__card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  &__card-title {
+    margin: 0 0 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+  }
+
+  &__card-head &__card-title {
+    margin-bottom: 0;
+  }
+
+  &__card-hint {
+    margin: 0;
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+  }
+
+  &__tag-list {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  &__body {
     display: flex;
     gap: 12px;
+    height: 100%;
     min-height: 0;
+    padding-top: 8px;
   }
 
-  .user-profile__relations {
+  &__relations {
     width: 300px;
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    background: var(--el-bg-color);
+    border: 1px solid var(--el-border-color-lighter);
+    border-radius: 12px;
     overflow: hidden;
   }
 
-  .user-profile__relations-head {
-    padding: 12px;
-    border-bottom: 1px solid #ebeef5;
-  }
-
-  .user-profile__mode {
-    width: 100%;
-    margin-bottom: 8px;
+  &__relations-head {
     display: flex;
-
-    .el-radio-button {
-      flex: 1;
-
-      .el-radio-button__inner {
-        width: 100%;
-        padding-left: 6px;
-        padding-right: 6px;
-      }
-    }
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border-bottom: 1px solid var(--el-border-color-lighter);
   }
 
-  .user-profile__relation-list {
+  &__mode {
+    width: 100%;
+  }
+
+  &__relation-list {
     flex: 1;
     overflow-y: auto;
     padding: 8px;
     min-height: 0;
   }
 
-  .user-profile__relation-item {
+  &__relation-item {
     padding: 10px;
-    border-radius: 6px;
+    border-radius: 8px;
     cursor: pointer;
     border: 1px solid transparent;
     margin-bottom: 6px;
 
     &:hover {
-      background: #f5f7fa;
+      background: var(--el-fill-color-light);
     }
 
     &.active {
-      background: #ecf5ff;
-      border-color: #b3d8ff;
+      background: var(--el-color-primary-light-9);
+      border-color: var(--el-color-primary-light-5);
     }
   }
 
-  .user-profile__relation-top {
+  &__relation-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 4px;
   }
 
-  .user-profile__relation-time {
+  &__relation-time {
     font-size: 11px;
-    color: #c0c4cc;
+    color: var(--el-text-color-placeholder);
   }
 
-  .user-profile__relation-title {
+  &__relation-title {
     font-weight: 600;
     font-size: 14px;
     margin-bottom: 4px;
@@ -820,27 +1018,35 @@ export default defineComponent({
     white-space: nowrap;
   }
 
-  .user-profile__relation-preview {
+  &__relation-preview {
     font-size: 12px;
-    color: #606266;
+    color: var(--el-text-color-secondary);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .user-profile__relation-meta {
+  &__relation-meta {
     font-size: 11px;
-    color: #909399;
+    color: var(--el-text-color-placeholder);
     margin-top: 4px;
   }
 
-  .user-profile__relation-actions {
+  &__relation-actions {
     margin-top: 4px;
   }
 
-  .user-profile__extra-item {
+  &__compliance {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 12px;
+    align-content: start;
+    padding: 12px 0;
+  }
+
+  &__extra-item {
     padding: 10px 0;
-    border-bottom: 1px solid #ebeef5;
+    border-bottom: 1px solid var(--el-border-color-lighter);
 
     p {
       margin: 0 0 6px;
@@ -848,12 +1054,25 @@ export default defineComponent({
     }
   }
 
-  .user-profile__extra-meta {
+  &__extra-meta {
     display: flex;
     align-items: center;
     gap: 10px;
     font-size: 12px;
-    color: #909399;
+    color: var(--el-text-color-placeholder);
+  }
+}
+
+@media (max-width: 767px) {
+  .user-profile {
+    &__body {
+      flex-direction: column;
+    }
+
+    &__relations {
+      width: 100%;
+      max-height: 280px;
+    }
   }
 }
 </style>

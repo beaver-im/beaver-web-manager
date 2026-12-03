@@ -15,12 +15,32 @@
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
- *
- * beaver-manager-header-v1
  */
 
+import type { Component } from "vue"
 import { createRouter, createWebHashHistory } from "vue-router"
+import type { RouteRecordRaw } from "vue-router"
+import { getDomainTitle, appRoutes } from "@/config/routes"
 import { useUserStore } from "@/pinia/user/user"
+
+/** 由唯一配置派生业务路由：全部作为布局的 children，保持原有 URL。 */
+const layoutRoutes: RouteRecordRaw[] = appRoutes.map((item) => {
+  const meta: Record<string, unknown> = {
+    domain: item.domain,
+    title: item.title,
+    breadcrumb: item.breadcrumb ?? [getDomainTitle(item.domain), item.title]
+  }
+  if (item.activeMenu) {
+    meta.activeMenu = item.activeMenu
+  }
+
+  return {
+    path: item.path.replace(/^\//, ""),
+    name: item.id,
+    component: item.component as unknown as Component,
+    meta
+  }
+})
 
 const router = createRouter({
   history: createWebHashHistory(),
@@ -29,208 +49,7 @@ const router = createRouter({
       path: "/",
       component: () => import("@/layouts/index.vue"),
       redirect: "/workspace/operations",
-      children: [
-        {
-          path: "workspace",
-          redirect: "/workspace/operations",
-          children: [
-            {
-              path: "operations",
-              name: "运营工作台",
-              component: () => import("@/pages/workspace/operations/index.vue")
-            }
-          ]
-        },
-        {
-          path: "user",
-          children: [
-            {
-              path: "list",
-              name: "用户管理",
-              component: () => import("@/pages/user/list/index.vue")
-            },
-            {
-              path: "profile/:userId",
-              name: "用户360",
-              component: () => import("@/pages/user/profile/index.vue"),
-              meta: { activeMenu: "/user/list" }
-            }
-          ]
-        },
-        {
-          path: "compliance",
-          children: [
-            {
-              path: "messages",
-              name: "消息检索",
-              component: () => import("@/pages/compliance/messages/index.vue")
-            },
-            {
-              path: "sessions",
-              name: "会话审计",
-              component: () => import("@/pages/compliance/sessions/index.vue")
-            }
-          ]
-        },
-        {
-          path: "safety",
-          children: [
-            {
-              path: "appeals",
-              name: "申诉",
-              component: () => import("@/pages/safety/appeals/index.vue")
-            }
-          ]
-        },
-        {
-          path: "service",
-          children: [
-            {
-              path: "feedback",
-              name: "用户反馈",
-              component: () => import("@/pages/service/feedback/index.vue")
-            }
-          ]
-        },
-        {
-          path: "open",
-          children: [
-            {
-              path: "oauth",
-              name: "OAuth 应用",
-              component: () => import("@/pages/open/oauth/index.vue")
-            },
-            {
-              path: "bots",
-              name: "推送机器人",
-              component: () => import("@/pages/open/bots/index.vue")
-            },
-            {
-              path: "workbench",
-              name: "工作台应用",
-              component: () => import("@/pages/open/workbench/index.vue")
-            },
-            {
-              path: "digitals",
-              name: "用户数字伙伴",
-              component: () => import("@/pages/open/digitals/index.vue")
-            }
-          ]
-        },
-        {
-          path: "agent",
-          redirect: "/agent/apps",
-          children: [
-            {
-              path: "apps",
-              name: "场景智能体",
-              component: () => import("@/pages/agent/apps/index.vue")
-            },
-            {
-              path: "apps/detail",
-              name: "智能体详情",
-              component: () => import("@/pages/agent/apps/detail/index.vue"),
-              meta: { activeMenu: "/agent/apps" }
-            },
-            // 知识源创建必须先于 :knowledgeSourceId，否则 create 会被当成 id
-            {
-              path: "apps/:scene/knowledge/create",
-              name: "AgentKnowledgeSourceCreate",
-              component: () => import("@/pages/agent/apps/knowledgeSource/create.vue"),
-              meta: { activeMenu: "/agent/apps" }
-            },
-            {
-              path: "apps/:scene/knowledge/:knowledgeSourceId",
-              name: "AgentKnowledgeSourceDetail",
-              component: () => import("@/pages/agent/apps/knowledgeSource/index.vue"),
-              meta: { activeMenu: "/agent/apps" }
-            },
-            {
-              path: "models",
-              name: "模型",
-              component: () => import("@/pages/agent/models/index.vue")
-            },
-            {
-              path: "tools",
-              name: "技能",
-              component: () => import("@/pages/agent/tools/index.vue")
-            },
-            {
-              path: "mcp",
-              name: "MCP 服务",
-              component: () => import("@/pages/agent/mcp/index.vue")
-            },
-            {
-              path: "digitals",
-              name: "官方数字伙伴",
-              component: () => import("@/pages/agent/digitals/index.vue")
-            },
-            {
-              path: "experts",
-              name: "专家中心",
-              component: () => import("@/pages/agent/experts/index.vue")
-            }
-          ]
-        },
-        {
-          path: "release",
-          redirect: "/release/apps",
-          children: [
-            {
-              path: "apps",
-              name: "版本发布",
-              component: () => import("@/pages/release/apps/index.vue")
-            }
-          ]
-        },
-        {
-          path: "assets",
-          redirect: "/assets/files",
-          children: [
-            {
-              path: "files",
-              name: "文件存储",
-              component: () => import("@/pages/assets/files/index.vue")
-            },
-            {
-              path: "emoji",
-              redirect: "/assets/emoji/list",
-              children: [
-                {
-                  path: "list",
-                  name: "表情包列表",
-                  component: () => import("@/pages/assets/emojis/index.vue")
-                },
-                {
-                  path: "packages",
-                  name: "表情包合集",
-                  component: () => import("@/pages/assets/emojiPackages/index.vue")
-                }
-              ]
-            }
-          ]
-        },
-        {
-          path: "system",
-          children: [
-            {
-              path: "roles",
-              name: "角色权限",
-              component: () => import("@/pages/system/roles/index.vue")
-            },
-            {
-              path: "admins",
-              name: "管理员",
-              component: () => import("@/pages/system/admins/index.vue")
-            },
-            {
-              path: "online",
-              name: "连接监控",
-              component: () => import("@/pages/system/online/index.vue")
-            }
-          ]
-        }
-      ]
+      children: layoutRoutes
     },
     {
       path: "/login",

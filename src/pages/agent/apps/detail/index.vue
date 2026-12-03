@@ -6,7 +6,7 @@
 
   场景智能体详情：编排 / 知识源 / 工具 / 设置 四个分区。
   场景是平台固定枚举，这里只配置、不创建，也没有开发者选项（那是开放平台数字伙伴的事）。
-  分区与 URL ?tab= 双向同步，刷新、分享、后退都停在同一分区。
+  分区用 el-tabs 统一呈现，与 URL ?tab= 双向同步，刷新、分享、后退都停在同一分区。
 -->
 
 <template>
@@ -22,15 +22,21 @@
       </div>
     </header>
 
-    <TabNav :tabs="TABS" :active="active" @select="select" />
-
     <!-- :key 随场景变化，强制重建分区，避免切场景时残留上一个场景的表单状态 -->
-    <div :key="scene">
-      <OrchestrationTab v-if="active === 'orchestration'" :scene="scene" />
-      <KnowledgeTab v-else-if="active === 'knowledge'" :scene="scene" />
-      <ToolsTab v-else-if="active === 'tools'" :scene="scene" />
-      <SettingsTab v-else-if="active === 'settings'" :scene="scene" @saved="loadSceneName" />
-    </div>
+    <el-tabs :key="scene" :model-value="active" class="app-detail__tabs" @tab-change="select">
+      <el-tab-pane label="编排" name="orchestration">
+        <OrchestrationTab v-if="active === 'orchestration'" :scene="scene" />
+      </el-tab-pane>
+      <el-tab-pane label="知识源" name="knowledge">
+        <KnowledgeTab v-if="active === 'knowledge'" :scene="scene" />
+      </el-tab-pane>
+      <el-tab-pane label="工具" name="tools">
+        <ToolsTab v-if="active === 'tools'" :scene="scene" />
+      </el-tab-pane>
+      <el-tab-pane label="设置" name="settings">
+        <SettingsTab v-if="active === 'settings'" :scene="scene" @saved="loadSceneName" />
+      </el-tab-pane>
+    </el-tabs>
   </div>
 </template>
 
@@ -38,7 +44,6 @@
 import { ArrowLeft } from "@element-plus/icons-vue"
 import { useRoute, useRouter } from "vue-router"
 import { getAiAssistantApi } from "@/api/agent"
-import TabNav from "../components/tabNav.vue"
 import OrchestrationTab from "./tabs/orchestrationTab.vue"
 import KnowledgeTab from "./tabs/knowledgeTab.vue"
 import SettingsTab from "./tabs/settingsTab.vue"
@@ -51,16 +56,11 @@ const SCENE_LABELS: Record<string, string> = {
   workbench: "工作台"
 }
 
-const TABS = [
-  { key: "orchestration", label: "编排" },
-  { key: "knowledge", label: "知识源" },
-  { key: "tools", label: "工具" },
-  { key: "settings", label: "设置" }
-]
+const TAB_KEYS = ["orchestration", "knowledge", "tools", "settings"]
 
 export default defineComponent({
   name: "AgentDetail",
-  components: { ArrowLeft, TabNav, OrchestrationTab, ToolsTab, KnowledgeTab, SettingsTab },
+  components: { ArrowLeft, OrchestrationTab, ToolsTab, KnowledgeTab, SettingsTab },
   setup() {
     const route = useRoute()
     const router = useRouter()
@@ -78,12 +78,13 @@ export default defineComponent({
 
     const active = computed(() => {
       const queryTab = String(route.query.tab || "")
-      return TABS.some(item => item.key === queryTab) ? queryTab : TABS[0].key
+      return TAB_KEYS.includes(queryTab) ? queryTab : TAB_KEYS[0]
     })
 
-    const select = (key: string) => {
-      if (key === active.value) return
-      router.replace({ query: { ...route.query, tab: key } })
+    const select = (key: string | number) => {
+      const name = String(key)
+      if (name === active.value) return
+      router.replace({ query: { ...route.query, tab: name } })
     }
 
     const goBack = () => router.push("/agent/apps")
@@ -91,7 +92,7 @@ export default defineComponent({
     onMounted(loadSceneName)
     watch(scene, loadSceneName)
 
-    return { scene, sceneLabel, title, loadSceneName, active, select, goBack, TABS }
+    return { scene, sceneLabel, title, loadSceneName, active, select, goBack }
   }
 })
 </script>
@@ -105,6 +106,17 @@ export default defineComponent({
 
   &__head {
     margin-bottom: 12px;
+  }
+
+  &__tabs {
+    :deep(.el-tabs__header) {
+      margin-bottom: 16px;
+    }
+
+    :deep(.el-tabs__nav-wrap::after) {
+      height: 1px;
+      background-color: var(--el-border-color-lighter);
+    }
   }
 
   &__back {
@@ -147,6 +159,12 @@ export default defineComponent({
     font-size: 11px;
     line-height: 18px;
     color: var(--el-text-color-secondary);
+  }
+
+  &__tabs {
+    :deep(.el-tabs__content) {
+      padding-top: 4px;
+    }
   }
 }
 </style>

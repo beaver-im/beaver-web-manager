@@ -15,8 +15,6 @@
   Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
-
-  beaver-manager-header-v1
 -->
 
 <template>
@@ -71,7 +69,7 @@
           <el-table-column prop="id" label="ID" width="70" />
           <el-table-column prop="userId" label="用户" width="130">
             <template #default="{ row }">
-              <el-link type="primary" @click="emit('go-user', row.userId)">{{ row.userId }}</el-link>
+              <el-link type="primary" @click="$emit('go-user', row.userId)">{{ row.userId }}</el-link>
             </template>
           </el-table-column>
           <el-table-column prop="content" label="内容" min-width="200" show-overflow-tooltip />

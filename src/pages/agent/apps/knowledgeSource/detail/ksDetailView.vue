@@ -16,8 +16,6 @@
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
 
-  beaver-manager-header-v1
-
   知识源详情：左侧「文档 / 召回测试 / 设置」三分区，版式对齐 cloud-console 的 KsDetailView。
   文档来源是用户粘贴的海狸内部在线文档地址：后端解析 + 鉴权后建立引用，
   文档正文与索引由 platform 侧异步拉取，所以「文档」分区只做引用管理（导入 / 移除），

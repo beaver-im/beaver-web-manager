@@ -16,8 +16,6 @@
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
 
-  beaver-manager-header-v1
-
   知识源「文档」分区：用户粘贴海狸内部的在线文档地址导入，后端解析 + 鉴权后建立引用，
   文档正文与索引由 platform 侧异步拉取（引用云文档语义）。这里只做引用管理——列引用、
   移除引用，绝不搬运或删除在线文档本体。

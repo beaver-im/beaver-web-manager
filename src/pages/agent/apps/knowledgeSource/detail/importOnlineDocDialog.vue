@@ -16,8 +16,6 @@
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
 
-  beaver-manager-header-v1
-
   导入在线文档：用户把海狸内部的在线文档地址（URL 或裸 docId，可多个，每行一个）粘贴进来，
   后端解析出 doc_id 并校验当前用户可见，再建立引用；正文与索引由平台侧异步拉取。
   这里只负责「认出地址 + 提交」，不搬运任何正文。

@@ -15,8 +15,6 @@
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
- *
- * beaver-manager-header-v1
  */
 
 import ElementPlus from "element-plus"
@@ -27,6 +25,8 @@ import App from "./App.vue"
 
 import router from "./router"
 import "element-plus/dist/index.css"
+import "@/styles/tokens.css"
+import "@/styles/element-overrides.css"
 
 const app = createApp(App)
 const pinia = createPinia()

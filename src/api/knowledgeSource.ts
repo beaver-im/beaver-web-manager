@@ -16,8 +16,6 @@
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  *
- * beaver-manager-header-v1
- *
  * 场景知识源 API：全部带 scene，服务端按场景隔离。
  * 知识源是 agent_knowledge_source 表里的后端实体，归某个固定场景所有，
  * 只持有 platform 索引集合的引用；文档正文的权威源在 doc 域在线文档库。

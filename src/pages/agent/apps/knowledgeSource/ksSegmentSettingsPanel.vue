@@ -16,8 +16,6 @@
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
 
-  beaver-manager-header-v1
-
   文本分段与清洗：添加文件向导第二步 / 单文档分段设置共用。
   结构对齐 cloud-console 的 KsSegmentSettingsPanel，图标使用静态 SVG 资源。
 -->

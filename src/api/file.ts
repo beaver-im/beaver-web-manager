@@ -15,8 +15,6 @@
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
- *
- * beaver-manager-header-v1
  */
 
 import type {
@@ -69,7 +67,7 @@ export function batchDeleteFileApi(data: IBatchDeleteFileReq) {
   })
 }
 
-/** 经 admin BFF 代领 asset 第三平面上传能力票 */
+/** 经 admin BFF 代领 asset 短时上传能力票 */
 export function getUploadTokenApi() {
   return ajax<IGetUploadTokenRes>({
     method: "POST",

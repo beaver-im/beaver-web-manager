@@ -16,8 +16,6 @@
   Do not remove, alter, or replace this copyright and license header.
   Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
 
-  beaver-manager-header-v1
-
   知识源子路由页：/agent/apps/:scene/knowledge/:knowledgeSourceId
   - 进入时按 id 从后端取回知识源实体（详情接口），不再依赖列表页传参；
   - ?add=1（刚创建完空知识源）先展示「选择数据源」添加文件向导；
