@@ -67,7 +67,7 @@ export function batchDeleteFileApi(data: IBatchDeleteFileReq) {
   })
 }
 
-/** 经 admin BFF 代领 asset 第三平面上传能力票 */
+/** 经 admin BFF 代领 asset 短时上传能力票 */
 export function getUploadTokenApi() {
   return ajax<IGetUploadTokenRes>({
     method: "POST",
