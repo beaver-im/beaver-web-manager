@@ -286,6 +286,7 @@ import {
   addArchitectureApi,
   getArchitecturesApi,
   addVersionApi,
+  getAppVersionsApi,
   getVersionListApi,
   deleteVersionApi
 } from '@/api/update'
@@ -318,6 +319,8 @@ export default defineComponent({
     const apps = ref<IAppInfo[]>([])
     const architectures = ref<IArchitectureInfo[]>([])
     const versions = ref<IVersionInfo[]>([])
+    /** architectureId → 该架构下的版本数，页签上标出来 */
+    const archVersionCounts = ref<Record<number, number>>({})
     const currentApp = ref<IAppInfo | null>(null)
     const selectedArchId = ref<number>(0)
     const versionKeyword = ref('')
@@ -407,8 +410,11 @@ export default defineComponent({
       return getAvailableArchs(archForm.value.platformId)
     })
 
-    const archTabLabel = (arch: IArchitectureInfo) =>
-      `${getPlatformName(arch.platformId)} · ${getArchName(arch.archId)}`
+    const archTabLabel = (arch: IArchitectureInfo) => {
+      const count = archVersionCounts.value[arch.id] || 0
+      const base = `${getPlatformName(arch.platformId)} · ${getArchName(arch.archId)}`
+      return count ? `${base} (${count})` : base
+    }
 
     const fetchApps = async () => {
       appLoading.value = true
@@ -450,6 +456,18 @@ export default defineComponent({
       }
     }
 
+    /** 应用下所有版本按架构聚合，一次拉回，用于在架构页签上标版本数 */
+    const fetchArchVersionCounts = async (appId: string) => {
+      archVersionCounts.value = {}
+      const res = await getAppVersionsApi({ appId })
+      if (res.code !== 0 || !res.result) return
+      const counts: Record<number, number> = {}
+      for (const item of res.result.architectures || []) {
+        counts[item.architectureId] = item.versions?.length || 0
+      }
+      archVersionCounts.value = counts
+    }
+
     const openManageDrawer = async (app: IAppInfo) => {
       currentApp.value = app
       selectedArchId.value = 0
@@ -460,6 +478,7 @@ export default defineComponent({
       versionFormOpen.value = false
       manageVisible.value = true
       await fetchArchitectures(app.appId)
+      fetchArchVersionCounts(app.appId)
       if (architectures.value.length) {
         selectedArchId.value = architectures.value[0].id
         await fetchVersions()
@@ -575,6 +594,7 @@ export default defineComponent({
         versionFormOpen.value = false
         ElMessage.success('版本添加成功')
         await fetchVersions()
+        if (currentApp.value) fetchArchVersionCounts(currentApp.value.appId)
       } else {
         ElMessage.error(res.msg || '添加失败')
       }
@@ -585,6 +605,7 @@ export default defineComponent({
       if (res.code === 0) {
         ElMessage.success('删除成功')
         await fetchVersions()
+        if (currentApp.value) fetchArchVersionCounts(currentApp.value.appId)
       } else {
         ElMessage.error(res.msg || '删除失败')
       }

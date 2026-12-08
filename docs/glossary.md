@@ -4,7 +4,7 @@
 
 | 术语 | 含义 |
 | --- | --- |
-| 管理面 / `beaver-admin` | 管理台调用的网关面；前端路径形如 `/beaver-admin/api/backend/{group}/v1/{action}` |
+| 管理面 / `beaver-admin` | 管理台调用的网关面；前端路径形如 `/beaver-admin/api/admin/{group}/v1/{action}` |
 | 开放平台面 / `beaver-open` | 开发者、机器人、OAuth 等开放能力所在网关面 |
 | `...Api` | 前端对外请求方法，精确大小写后缀；例如 `getAgentListApi` |
 | `I...Req` / `I...Res` | 请求/响应数据接口，`src/types/api/` 中定义 |

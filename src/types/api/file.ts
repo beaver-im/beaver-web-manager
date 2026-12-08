@@ -64,6 +64,27 @@ export interface IUploadFileRes {
   fileUrl: string
 }
 
+/**
+ * 保存文件信息到数据库（admin BFF → 核心 asset 的 SaveFile）。
+ * md5 是幂等键：核心按 md5 查重，命中直接返回已有 fileKey。
+ */
+export interface ISaveFileReq {
+  originalName: string
+  size: number
+  /** 文件在存储上的路径 */
+  path: string
+  md5: string
+  type: string
+  /** qiniu | local */
+  source: string
+  /** IUploadFileInfo 的 JSON 字符串 */
+  fileInfo: string
+}
+
+export interface ISaveFileRes {
+  fileKey: string
+}
+
 // 文件列表请求
 export interface IGetFileListReq {
   page?: number

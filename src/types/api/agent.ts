@@ -67,6 +67,16 @@ export interface IGetAgentModelListRes {
   list: IAgentModelInfo[]
 }
 
+export interface IGetAgentModelReq {
+  modelId: string
+  source?: string
+  userId?: string
+}
+
+export interface IGetAgentModelRes {
+  model: IAgentModelInfo
+}
+
 export interface ICreateAgentModelReq {
   name: string
   source: string

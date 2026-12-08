@@ -33,6 +33,8 @@ import type {
   IGetAgentRes,
   IGetAgentModelListReq,
   IGetAgentModelListRes,
+  IGetAgentModelReq,
+  IGetAgentModelRes,
   ICreateAgentModelReq,
   ICreateAgentModelRes,
   IUpdateAgentModelReq,
@@ -74,7 +76,7 @@ import { ajax } from "@/utils/request"
 export function saveAiAssistantApi(data: ISaveAiAssistantReq) {
   return ajax<void>({
     method: "PUT",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/assistant_save`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/assistant_save`,
     data
   })
 }
@@ -82,7 +84,7 @@ export function saveAiAssistantApi(data: ISaveAiAssistantReq) {
 export function getAiAssistantApi(params: IGetAiAssistantReq) {
   return ajax<{ assistant: IAiAssistantInfo }>({
     method: "GET",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/assistant_detail`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/assistant_detail`,
     params
   })
 }
@@ -90,7 +92,7 @@ export function getAiAssistantApi(params: IGetAiAssistantReq) {
 export function getAgentListApi(params: IGetAgentListReq) {
   return ajax<IGetAgentListRes>({
     method: "GET",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/list`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/list`,
     params
   })
 }
@@ -98,7 +100,7 @@ export function getAgentListApi(params: IGetAgentListReq) {
 export function getAgentApi(params: IGetAgentReq) {
   return ajax<IGetAgentRes>({
     method: "GET",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/detail`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/detail`,
     params
   })
 }
@@ -106,7 +108,7 @@ export function getAgentApi(params: IGetAgentReq) {
 export function createAgentApi(data: ICreateAgentReq) {
   return ajax<ICreateAgentRes>({
     method: "POST",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/create`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/create`,
     data
   })
 }
@@ -114,7 +116,7 @@ export function createAgentApi(data: ICreateAgentReq) {
 export function updateAgentApi(data: IUpdateAgentReq) {
   return ajax<void>({
     method: "PUT",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/update`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/update`,
     data
   })
 }
@@ -122,7 +124,7 @@ export function updateAgentApi(data: IUpdateAgentReq) {
 export function deleteAgentApi(data: IDeleteAgentReq) {
   return ajax<void>({
     method: "DELETE",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/delete`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/delete`,
     data
   })
 }
@@ -131,7 +133,7 @@ export function deleteAgentApi(data: IDeleteAgentReq) {
 export function getExpertListApi(params: IGetExpertListReq) {
   return ajax<IGetExpertListRes>({
     method: "GET",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/expert_list`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/expert_list`,
     params
   })
 }
@@ -139,7 +141,7 @@ export function getExpertListApi(params: IGetExpertListReq) {
 export function getExpertApi(params: IGetExpertReq) {
   return ajax<IGetExpertRes>({
     method: "GET",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/expert_detail`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/expert_detail`,
     params
   })
 }
@@ -147,7 +149,7 @@ export function getExpertApi(params: IGetExpertReq) {
 export function createExpertApi(data: ICreateExpertReq) {
   return ajax<ICreateExpertRes>({
     method: "POST",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/expert_create`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/expert_create`,
     data
   })
 }
@@ -155,7 +157,7 @@ export function createExpertApi(data: ICreateExpertReq) {
 export function updateExpertApi(data: IUpdateExpertReq) {
   return ajax<void>({
     method: "PUT",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/expert_update`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/expert_update`,
     data
   })
 }
@@ -163,7 +165,7 @@ export function updateExpertApi(data: IUpdateExpertReq) {
 export function deleteExpertApi(data: IDeleteExpertReq) {
   return ajax<void>({
     method: "DELETE",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/expert_delete`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/expert_delete`,
     data
   })
 }
@@ -171,7 +173,7 @@ export function deleteExpertApi(data: IDeleteExpertReq) {
 export function getAgentToolListApi(params: IGetAgentToolListReq) {
   return ajax<IGetAgentToolListRes>({
     method: "GET",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/tool_list`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/tool_list`,
     params
   })
 }
@@ -179,7 +181,7 @@ export function getAgentToolListApi(params: IGetAgentToolListReq) {
 export function getAgentToolApi(params: IGetAgentToolReq) {
   return ajax<IGetAgentToolRes>({
     method: "GET",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/tool_detail`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/tool_detail`,
     params
   })
 }
@@ -187,7 +189,7 @@ export function getAgentToolApi(params: IGetAgentToolReq) {
 export function createAgentToolApi(data: ICreateAgentToolReq) {
   return ajax<ICreateAgentToolRes>({
     method: "POST",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/tool_create`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/tool_create`,
     data
   })
 }
@@ -196,7 +198,7 @@ export function createAgentToolApi(data: ICreateAgentToolReq) {
 export function parseAgentToolFileApi(data: IParseAgentToolFileReq) {
   return ajax<IParseAgentToolFileRes>({
     method: "POST",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/tool_parse`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/tool_parse`,
     data
   })
 }
@@ -204,7 +206,7 @@ export function parseAgentToolFileApi(data: IParseAgentToolFileReq) {
 export function updateAgentToolApi(data: IUpdateAgentToolReq) {
   return ajax<void>({
     method: "PUT",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/tool_update`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/tool_update`,
     data
   })
 }
@@ -212,7 +214,7 @@ export function updateAgentToolApi(data: IUpdateAgentToolReq) {
 export function deleteAgentToolApi(data: IDeleteAgentToolReq) {
   return ajax<void>({
     method: "DELETE",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/tool_delete`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/tool_delete`,
     data
   })
 }
@@ -220,7 +222,7 @@ export function deleteAgentToolApi(data: IDeleteAgentToolReq) {
 export function getAgentMcpServerListApi(params: IGetAgentMcpServerListReq) {
   return ajax<IGetAgentMcpServerListRes>({
     method: "GET",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/mcp_list`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/mcp_list`,
     params
   })
 }
@@ -228,7 +230,7 @@ export function getAgentMcpServerListApi(params: IGetAgentMcpServerListReq) {
 export function getAgentMcpServerApi(params: IGetAgentMcpServerReq) {
   return ajax<IGetAgentMcpServerRes>({
     method: "GET",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/mcp_detail`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/mcp_detail`,
     params
   })
 }
@@ -236,7 +238,7 @@ export function getAgentMcpServerApi(params: IGetAgentMcpServerReq) {
 export function createAgentMcpServerApi(data: ICreateAgentMcpServerReq) {
   return ajax<ICreateAgentMcpServerRes>({
     method: "POST",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/mcp_create`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/mcp_create`,
     data
   })
 }
@@ -244,7 +246,7 @@ export function createAgentMcpServerApi(data: ICreateAgentMcpServerReq) {
 export function updateAgentMcpServerApi(data: IUpdateAgentMcpServerReq) {
   return ajax<void>({
     method: "PUT",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/mcp_update`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/mcp_update`,
     data
   })
 }
@@ -252,7 +254,15 @@ export function updateAgentMcpServerApi(data: IUpdateAgentMcpServerReq) {
 export function getAgentModelListApi(params: IGetAgentModelListReq) {
   return ajax<IGetAgentModelListRes>({
     method: "GET",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/model_list`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/model_list`,
+    params
+  })
+}
+
+export function getAgentModelApi(params: IGetAgentModelReq) {
+  return ajax<IGetAgentModelRes>({
+    method: "GET",
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/model_detail`,
     params
   })
 }
@@ -260,7 +270,7 @@ export function getAgentModelListApi(params: IGetAgentModelListReq) {
 export function createAgentModelApi(data: ICreateAgentModelReq) {
   return ajax<ICreateAgentModelRes>({
     method: "POST",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/model_create`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/model_create`,
     data
   })
 }
@@ -268,7 +278,7 @@ export function createAgentModelApi(data: ICreateAgentModelReq) {
 export function updateAgentModelApi(data: IUpdateAgentModelReq) {
   return ajax<void>({
     method: "PUT",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/model_update`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/model_update`,
     data
   })
 }
@@ -276,7 +286,7 @@ export function updateAgentModelApi(data: IUpdateAgentModelReq) {
 export function deleteAgentModelApi(data: IDeleteAgentModelReq) {
   return ajax<void>({
     method: "DELETE",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/model_delete`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/model_delete`,
     data
   })
 }
@@ -284,7 +294,7 @@ export function deleteAgentModelApi(data: IDeleteAgentModelReq) {
 export function deleteAgentMcpServerApi(data: IDeleteAgentMcpServerReq) {
   return ajax<void>({
     method: "DELETE",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/mcp_delete`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/mcp_delete`,
     data
   })
 }
@@ -293,7 +303,7 @@ export function deleteAgentMcpServerApi(data: IDeleteAgentMcpServerReq) {
 export function getAgentCredentialListApi(params: IGetAgentCredentialListReq) {
   return ajax<IGetAgentCredentialListRes>({
     method: "GET",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/credential_list`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/credential_list`,
     params
   })
 }
@@ -301,7 +311,7 @@ export function getAgentCredentialListApi(params: IGetAgentCredentialListReq) {
 export function createAgentCredentialApi(data: ICreateAgentCredentialReq) {
   return ajax<ICreateAgentCredentialRes>({
     method: "POST",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/credential_create`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/credential_create`,
     data
   })
 }
@@ -309,7 +319,7 @@ export function createAgentCredentialApi(data: ICreateAgentCredentialReq) {
 export function updateAgentCredentialApi(data: IUpdateAgentCredentialReq) {
   return ajax<void>({
     method: "PUT",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/credential_update`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/credential_update`,
     data
   })
 }
@@ -317,7 +327,7 @@ export function updateAgentCredentialApi(data: IUpdateAgentCredentialReq) {
 export function deleteAgentCredentialApi(data: IDeleteAgentCredentialReq) {
   return ajax<void>({
     method: "DELETE",
-    url: `${config.baseAPI}/beaver-admin/api/backend/agent/v1/credential_delete`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/credential_delete`,
     data
   })
 }

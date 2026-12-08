@@ -234,6 +234,7 @@ import {
   deleteAgentCredentialApi,
   deleteAgentModelApi,
   getAgentCredentialListApi,
+  getAgentModelApi,
   getAgentModelListApi,
   updateAgentCredentialApi,
   updateAgentModelApi
@@ -339,22 +340,35 @@ export default defineComponent({
       }
     }
 
-    const openEdit = (row: IAgentModelInfo) => {
+    const fillForm = (model: IAgentModelInfo) => {
+      form.modelId = model.modelId
+      form.source = model.source || "official"
+      form.credentialId = model.credentialId
+      form.name = model.name
+      form.modelName = model.modelName
+      form.contextWindow = model.contextWindow || 0
+      form.maxOutputTokens = model.maxOutputTokens || 0
+      form.supportsTools = model.supportsTools
+      form.supportsVision = model.supportsVision
+      form.sort = model.sort || 0
+      form.status = model.status || 1
+    }
+
+    const openEdit = async (row: IAgentModelInfo) => {
       isEdit.value = true
-      form.modelId = row.modelId
-      form.source = row.source || "official"
-      form.credentialId = row.credentialId
-      form.name = row.name
-      form.modelName = row.modelName
-      form.contextWindow = row.contextWindow || 0
-      form.maxOutputTokens = row.maxOutputTokens || 0
-      form.supportsTools = row.supportsTools
-      form.supportsVision = row.supportsVision
-      form.sort = row.sort || 0
-      form.status = row.status || 1
+      // modelId 在 official/custom 两个货架间可能重名，按 source + userId 定位后再取详情
+      fillForm(row)
       dialogVisible.value = true
       if (!credentials.value.length) {
         fetchCredentials()
+      }
+      const res = await getAgentModelApi({
+        modelId: row.modelId,
+        source: row.source || undefined,
+        userId: row.userId || undefined
+      })
+      if (res.code === 0 && res.result?.model) {
+        fillForm(res.result.model)
       }
     }
 

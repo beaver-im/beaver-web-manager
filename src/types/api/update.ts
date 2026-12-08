@@ -128,6 +128,30 @@ export interface IGetVersionListRes {
   versions: IVersionInfo[]
 }
 
+/** 按应用聚合：每个架构下挂各自的版本 */
+export interface IGetAppVersionsReq {
+  appId: string
+  page?: number
+  pageSize?: number
+}
+
+export interface IGetAppVersionsVersionItem {
+  versionId: number
+  version: string
+}
+
+export interface IGetAppVersionsItem {
+  architectureId: number
+  archId: number
+  description: string
+  versions: IGetAppVersionsVersionItem[]
+}
+
+export interface IGetAppVersionsRes {
+  total: number
+  architectures: IGetAppVersionsItem[]
+}
+
 // Release Policy
 export interface IUpsertReleasePolicyReq {
   appId: string

@@ -17,6 +17,8 @@
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
  */
 
+import type { IUploadFileInfo } from "@/types/api/file"
+
 export interface ImageSize {
   height: number // 高度
   width: number // 宽度
@@ -36,4 +38,8 @@ export interface IUploadResult {
   type: UploadFileType
   originalName: string
   size: number
+  /** 上传时一并提交给 asset 的元数据，落库时原样回传 */
+  fileInfo: IUploadFileInfo
+  /** 文件内容 MD5，核心 SaveFile 用它做幂等查重 */
+  md5: string
 }
