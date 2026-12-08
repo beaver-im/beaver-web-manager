@@ -19,6 +19,7 @@
 
 import type { IUploadFileInfo } from "@/types/api/file"
 import type { IUploadResult, IUploadStyle, UploadFileType } from "@/types/utils/upload"
+import { lib, MD5 } from "crypto-js"
 import { getUploadTokenApi, uploadFileApi } from "@/api/file"
 import { getAudioInfo, getFileType, getImageAttribute, getVideoInfo } from "@/utils/tools"
 
@@ -53,6 +54,12 @@ async function ensureUploadToken(): Promise<string> {
   } finally {
     inflight = null
   }
+}
+
+/** 按文件内容算 MD5：核心 SaveFile 以 md5 做幂等查重，同一文件不会重复落库 */
+async function computeFileMd5(file: File): Promise<string> {
+  const buffer = await file.arrayBuffer()
+  return MD5(lib.WordArray.create(buffer)).toString()
 }
 
 async function getFileInfoAndStyle(file: File, type: UploadFileType): Promise<{
@@ -98,7 +105,7 @@ export async function uploadFile(file: File): Promise<IUploadResult> {
   const detectedType = getFileType(file.type)
   const fileType: UploadFileType = detectedType === "other" ? "file" : detectedType
   const { fileInfo, style } = await getFileInfoAndStyle(file, fileType)
-  const uploadToken = await ensureUploadToken()
+  const [uploadToken, md5] = await Promise.all([ensureUploadToken(), computeFileMd5(file)])
   const response = await uploadFileApi({ file, fileInfo }, uploadToken)
 
   if (!response || typeof response.code !== "number") {
@@ -120,6 +127,8 @@ export async function uploadFile(file: File): Promise<IUploadResult> {
     style,
     type: fileType,
     originalName: file.name,
-    size: file.size
+    size: file.size,
+    fileInfo,
+    md5
   }
 }

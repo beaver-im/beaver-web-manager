@@ -13,7 +13,7 @@
 
 - 概览图表与趋势数据来自后端聚合；前端不在页面内二次编造统计口径。
 - 文件上传走统一上传工具，不在页面里散落表单实现；删除文件需要确认。
-- 上传先调用 `POST /beaver-admin/api/backend/file/v1/upload_token`；admin 服务端通过 S2S 调 asset 的 `POST /beaver/api/asset/file/v1/upload_token`，把 asset 签发的用户面上传 token 原样返回给 web。
+- 上传先调用 `POST /beaver-admin/api/admin/file/v1/upload_token`；admin 服务端通过 S2S 调 asset 的 `POST /beaver/api/asset/file/v1/upload_token`，把 asset 签发的用户面上传 token 原样返回给 web。
 - web 携带 `Authorization: Bearer <uploadToken>` 直传 `POST /beaver/api/asset/file/v1/upload`；multipart 字段为 `file` 与 `fileInfo`，网关按原有 `beaver:user` 票验签放行。
 - 上传响应先校验 `code`，成功后再使用 `result` 中的 `fileKey`、`fileUrl`、`originalName` 和可选 `fileInfo`；失败不假定 `result` 存在。
 - 前端不请求七牛凭证、不直连对象存储，也不选择 local/qiniu/minio 后端；存储后端由服务端配置决定。

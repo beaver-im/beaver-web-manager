@@ -27,6 +27,7 @@ import type {
   IGetArchitecturesReq, IGetArchitecturesRes,
   IAddVersionReq, IAddVersionRes,
   IGetVersionListReq, IGetVersionListRes,
+  IGetAppVersionsReq, IGetAppVersionsRes,
   IUpsertReleasePolicyReq, IUpsertReleasePolicyRes,
   IGetReleasePoliciesReq, IGetReleasePoliciesRes
 } from '@/types/api/update'
@@ -34,7 +35,7 @@ import type {
 export function addAppApi(data: IAddAppReq) {
   return ajax<IAddAppRes>({
     method: 'POST',
-    url: `${config.baseAPI}/beaver-admin/api/backend/update/v1/add_app`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/update/v1/add_app`,
     data
   })
 }
@@ -42,7 +43,7 @@ export function addAppApi(data: IAddAppReq) {
 export function getAppsApi(params: IGetAppsReq) {
   return ajax<IGetAppsRes>({
     method: 'GET',
-    url: `${config.baseAPI}/beaver-admin/api/backend/update/v1/list_apps`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/update/v1/list_apps`,
     params
   })
 }
@@ -50,7 +51,7 @@ export function getAppsApi(params: IGetAppsReq) {
 export function addArchitectureApi(data: IAddArchitectureReq) {
   return ajax<IAddArchitectureRes>({
     method: 'POST',
-    url: `${config.baseAPI}/beaver-admin/api/backend/update/v1/add_architecture`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/update/v1/add_architecture`,
     data
   })
 }
@@ -58,7 +59,7 @@ export function addArchitectureApi(data: IAddArchitectureReq) {
 export function updateArchitectureApi(data: IUpdateArchitectureReq) {
   return ajax<void>({
     method: 'POST',
-    url: `${config.baseAPI}/beaver-admin/api/backend/update/v1/update_architecture`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/update/v1/update_architecture`,
     data
   })
 }
@@ -66,14 +67,14 @@ export function updateArchitectureApi(data: IUpdateArchitectureReq) {
 export function getArchitecturesApi(params: IGetArchitecturesReq) {
   return ajax<IGetArchitecturesRes>({
     method: 'GET',
-    url: `${config.baseAPI}/beaver-admin/api/backend/update/v1/list_architectures`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/update/v1/list_architectures`,
     params
   })
 }
 
 export const addVersionApi = (data: IAddVersionReq) => {
   return ajax<IAddVersionRes>({
-    url: `${config.baseAPI}/beaver-admin/api/backend/update/v1/add_version`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/update/v1/add_version`,
     method: 'post',
     data
   })
@@ -81,8 +82,17 @@ export const addVersionApi = (data: IAddVersionReq) => {
 
 export const getVersionListApi = (params: IGetVersionListReq) => {
   return ajax<IGetVersionListRes>({
-    url: `${config.baseAPI}/beaver-admin/api/backend/update/v1/list_versions`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/update/v1/list_versions`,
     method: 'get',
+    params
+  })
+}
+
+/** 获取应用下所有版本（按架构分组） */
+export function getAppVersionsApi(params: IGetAppVersionsReq) {
+  return ajax<IGetAppVersionsRes>({
+    method: "GET",
+    url: `${config.baseAPI}/beaver-admin/api/admin/update/v1/list_app_versions`,
     params
   })
 }
@@ -90,7 +100,7 @@ export const getVersionListApi = (params: IGetVersionListReq) => {
 export function deleteVersionApi(id: number) {
   return ajax<void>({
     method: 'POST',
-    url: `${config.baseAPI}/beaver-admin/api/backend/update/v1/delete_version`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/update/v1/delete_version`,
     data: { id }
   })
 }
@@ -98,7 +108,7 @@ export function deleteVersionApi(id: number) {
 export function upsertReleasePolicyApi(data: IUpsertReleasePolicyReq) {
   return ajax<IUpsertReleasePolicyRes>({
     method: 'POST',
-    url: `${config.baseAPI}/beaver-admin/api/backend/update/v1/upsert_release_policy`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/update/v1/upsert_release_policy`,
     data
   })
 }
@@ -106,7 +116,7 @@ export function upsertReleasePolicyApi(data: IUpsertReleasePolicyReq) {
 export function getReleasePoliciesApi(params: IGetReleasePoliciesReq) {
   return ajax<IGetReleasePoliciesRes>({
     method: 'GET',
-    url: `${config.baseAPI}/beaver-admin/api/backend/update/v1/list_release_policies`,
+    url: `${config.baseAPI}/beaver-admin/api/admin/update/v1/list_release_policies`,
     params
   })
 }

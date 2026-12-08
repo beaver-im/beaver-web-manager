@@ -33,7 +33,7 @@ beaver-manager 是 **Vue 3 + TypeScript + Vite 7** 的单页管理台，不是 E
 | 请求封装 | `src/utils/request/index.ts` | axios 实例、Token/deviceId 注入、`code/msg/result` 信封 | 不替业务决定列表合并与重试 |
 | 状态 | `src/pinia/**` | 跨组件共享的登录态、菜单、公共数据 | 不作为持久化事实源 |
 
-**配置来源**：[src/config/env.ts](../src/config/env.ts) 导出 `config.baseAPI`（只含 origin，不含路径）与 `config.env`；每个接口的完整路径写在 API 文件里，形如 `/beaver-admin/api/backend/{group}/v1/{action}`。
+**配置来源**：[src/config/env.ts](../src/config/env.ts) 导出 `config.baseAPI`（只含 origin，不含路径）与 `config.env`；每个接口的完整路径写在 API 文件里，形如 `/beaver-admin/api/admin/{group}/v1/{action}`。
 
 ## 1.4 后端边界
 

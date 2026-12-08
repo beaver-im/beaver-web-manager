@@ -232,7 +232,8 @@ import {
   batchDeleteFileApi,
   deleteFileApi,
   getFileDetailApi,
-  getFileListApi
+  getFileListApi,
+  saveFileApi
 } from "@/api/file"
 import { uploadFile } from "@/utils/upload"
 
@@ -387,6 +388,21 @@ export default defineComponent({
       uploading.value = true
       try {
         const result = await uploadFile(file.raw)
+        // 上传只拿到 fileUrl，必须再落库一次，文件库列表才看得到这条文件
+        const saved = await saveFileApi({
+          originalName: result.originalName,
+          size: result.size,
+          path: result.fileUrl,
+          md5: result.md5,
+          type: result.fileInfo.type,
+          // 核心 SaveFile 只区分 local 与「其他」，非 local 一律按 qiniu 存
+          source: "qiniu",
+          fileInfo: JSON.stringify(result.fileInfo)
+        })
+        if (saved.code !== 0) {
+          ElMessage.error(saved.msg || "文件已上传，但保存记录失败")
+          return
+        }
         ElMessage.success(`上传成功：${result.originalName}`)
         fetchFileList()
       }

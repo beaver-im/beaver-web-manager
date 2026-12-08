@@ -83,6 +83,14 @@ export const appRoutes: AppRoute[] = [
     domain: "workspace",
     keywords: ["工作台", "运营", "overview", "gz"]
   },
+  {
+    id: "workspace.search",
+    path: "/workspace/search",
+    component: () => import("@/pages/workspace/search/index.vue"),
+    title: "运营检索",
+    domain: "workspace",
+    keywords: ["检索", "搜索", "用户", "群组", "消息", "jiansuo", "search"]
+  },
 
   {
     id: "user.list",
@@ -135,6 +143,38 @@ export const appRoutes: AppRoute[] = [
     title: "申诉处置",
     domain: "safety",
     keywords: ["申诉", "风控", "shensu", "appeal"]
+  },
+  {
+    id: "safety.reports",
+    path: "/safety/reports",
+    component: () => import("@/pages/safety/reports/index.vue"),
+    title: "内容举报",
+    domain: "safety",
+    keywords: ["举报", "内容", "jubao", "report"]
+  },
+  {
+    id: "safety.cases",
+    path: "/safety/cases",
+    component: () => import("@/pages/safety/cases/index.vue"),
+    title: "处置工单",
+    domain: "safety",
+    keywords: ["工单", "处置", "封禁", "gongdan", "case"]
+  },
+  {
+    id: "safety.sensitiveWords",
+    path: "/safety/sensitive-words",
+    component: () => import("@/pages/safety/sensitiveWords/index.vue"),
+    title: "敏感词库",
+    domain: "safety",
+    keywords: ["敏感词", "词库", "minganci", "sensitive"]
+  },
+  {
+    id: "safety.operationLogs",
+    path: "/safety/operation-logs",
+    component: () => import("@/pages/safety/operationLogs/index.vue"),
+    title: "操作审计",
+    domain: "safety",
+    keywords: ["审计", "操作日志", "shenji", "audit", "log"]
   },
 
   {
@@ -217,6 +257,14 @@ export const appRoutes: AppRoute[] = [
     domain: "ai",
     keywords: ["专家", "zhuanjia", "expert", "zj"]
   },
+  {
+    id: "agent.knowledge",
+    path: "/agent/knowledge",
+    component: () => import("@/pages/agent/knowledge/index.vue"),
+    title: "知识库",
+    domain: "ai",
+    keywords: ["知识库", "集合", "文档", "zhishiku", "knowledge"]
+  },
 
   {
     id: "open.oauth",
@@ -298,6 +346,14 @@ export const appRoutes: AppRoute[] = [
     title: "连接监控",
     domain: "platformOps",
     keywords: ["连接", "监控", "online", "lianjie"]
+  },
+  {
+    id: "system.logs",
+    path: "/system/logs",
+    component: () => import("@/pages/system/logs/index.vue"),
+    title: "日志检索",
+    domain: "platformOps",
+    keywords: ["日志", "检索", "traceId", "rizhi", "log"]
   },
 
   {
