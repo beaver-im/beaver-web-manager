@@ -29,14 +29,14 @@ import { ajax } from "@/utils/request"
 export function getOnlineStatsApi() {
   return ajax<IOnlineStats>({
     method: "GET",
-    url: `${config.baseAPI}/beaver-admin/api/admin/monitor/v1/stats`
+    url: `${config.baseAPI}/beaver-backend/api/admin/monitor/v1/stats`
   })
 }
 
 export function getOnlineUserListApi(params: IGetOnlineUserListReq) {
   return ajax<IGetOnlineUserListRes>({
     method: "GET",
-    url: `${config.baseAPI}/beaver-admin/api/admin/monitor/v1/list`,
+    url: `${config.baseAPI}/beaver-backend/api/admin/monitor/v1/list`,
     params
   })
 }
@@ -44,7 +44,7 @@ export function getOnlineUserListApi(params: IGetOnlineUserListReq) {
 export function getUserOnlineDevicesApi(userId: string) {
   return ajax<IGetUserOnlineDevicesRes>({
     method: "GET",
-    url: `${config.baseAPI}/beaver-admin/api/admin/monitor/v1/devices`,
+    url: `${config.baseAPI}/beaver-backend/api/admin/monitor/v1/devices`,
     params: { userId }
   })
 }

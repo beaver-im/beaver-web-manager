@@ -29,7 +29,7 @@ import { ajax } from "@/utils/request"
 export function getUserOperationsProfileApi(userId: string) {
   return ajax<IGetUserOperationsProfileRes>({
     method: "GET",
-    url: `${config.baseAPI}/beaver-admin/api/admin/operations/v1/user_profile`,
+    url: `${config.baseAPI}/beaver-backend/api/admin/operations/v1/user_profile`,
     params: { userId }
   })
 }
@@ -37,7 +37,7 @@ export function getUserOperationsProfileApi(userId: string) {
 export function getGroupOperationsProfileApi(groupId: string) {
   return ajax<IGetGroupOperationsProfileRes>({
     method: "GET",
-    url: `${config.baseAPI}/beaver-admin/api/admin/operations/v1/group_profile`,
+    url: `${config.baseAPI}/beaver-backend/api/admin/operations/v1/group_profile`,
     params: { groupId }
   })
 }
@@ -46,7 +46,7 @@ export function getGroupOperationsProfileApi(groupId: string) {
 export function adminUnifiedSearchApi(params: IAdminUnifiedSearchReq) {
   return ajax<IAdminUnifiedSearchRes>({
     method: "GET",
-    url: `${config.baseAPI}/beaver-admin/api/admin/operations/v1/search`,
+    url: `${config.baseAPI}/beaver-backend/api/admin/operations/v1/search`,
     params
   })
 }

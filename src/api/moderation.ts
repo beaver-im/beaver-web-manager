@@ -53,7 +53,7 @@ import type {
 import config from "@/config/env"
 import { ajax } from "@/utils/request"
 
-const moderationBase = `${config.baseAPI}/beaver-admin/api/admin/moderation/v1`
+const moderationBase = `${config.baseAPI}/beaver-backend/api/admin/moderation/v1`
 
 // ==================== 内容举报 ====================
 

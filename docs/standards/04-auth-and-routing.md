@@ -2,7 +2,7 @@
 
 ## 5.1 当前事实
 
-- 登录接口在 [src/api/auth.ts](../../src/api/auth.ts)，路径为 `/beaver-admin/api/admin/auth_public/v1/authentication`。
+- 登录接口在 [src/api/auth.ts](../../src/api/auth.ts)，路径为 `/beaver-backend/api/admin/auth_public/v1/authentication`。
 - 登录成功后 [useUserStore](../../src/pinia/user/user.ts) 把 `token`、`userId`、`phone` 写入 `localStorage`，并保存在 store state 中；`isLoggedIn` 只判断 token 是否存在。
 - [src/utils/request/index.ts](../../src/utils/request/index.ts) 每次请求注入 `Token` 与 `deviceId` 头；`deviceId` 也来自 `localStorage`。
 - 响应信封 `code !== 0` 且 URL 含 `authentication` 时，请求封装清理本地登录态并跳 `/login`。

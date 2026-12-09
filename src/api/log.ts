@@ -25,7 +25,7 @@ import { ajax } from "@/utils/request"
 export function queryLogsApi(params: IQueryLogsReq) {
   return ajax<IQueryLogsRes>({
     method: "GET",
-    url: `${config.baseAPI}/beaver-admin/api/admin/log/v1/query_logs`,
+    url: `${config.baseAPI}/beaver-backend/api/admin/log/v1/query_logs`,
     params
   })
 }
