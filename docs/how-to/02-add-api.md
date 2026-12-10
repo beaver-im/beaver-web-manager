@@ -3,7 +3,7 @@
 ## 8.1 先确认服务端契约
 
 从服务端路由/处理器确认：HTTP 方法、完整路径、请求参数位置（`params` 还是 `data`）、字段名与响应结构。
-路径形如 `/beaver-admin/api/admin/{group}/v1/{action}`；`config.baseAPI` 只提供 origin，不在这里拼业务路径。
+路径形如 `/beaver-backend/api/admin/{group}/v1/{action}`；`config.baseAPI` 只提供 origin，不在这里拼业务路径。
 
 ## 8.2 加类型
 
@@ -25,7 +25,7 @@ export interface IGetSummaryRes { title: string; itemCount: number }
 export function getSummaryApi(params: IGetSummaryReq) {
   return ajax<IGetSummaryRes>({
     method: "GET",
-    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/summary`,
+    url: `${config.baseAPI}/beaver-backend/api/admin/agent/v1/summary`,
     params
   })
 }

@@ -33,7 +33,7 @@ export interface IGetSummaryRes { title: string; itemCount: number }
 export function getSummaryApi(params: IGetSummaryReq) {
   return ajax<IGetSummaryRes>({
     method: "GET",
-    url: `${config.baseAPI}/beaver-admin/api/admin/agent/v1/summary`,
+    url: `${config.baseAPI}/beaver-backend/api/admin/agent/v1/summary`,
     params
   })
 }

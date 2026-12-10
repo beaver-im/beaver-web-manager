@@ -37,7 +37,7 @@ import { ajax } from "@/utils/request"
 export function getFileListApi(params: IGetFileListReq) {
   return ajax<IGetFileListRes>({
     method: "GET",
-    url: `${config.baseAPI}/beaver-admin/api/admin/file/v1/list`,
+    url: `${config.baseAPI}/beaver-backend/api/admin/file/v1/list`,
     params
   })
 }
@@ -46,7 +46,7 @@ export function getFileListApi(params: IGetFileListReq) {
 export function getFileDetailApi(id: number) {
   return ajax<IGetFileDetailRes>({
     method: "GET",
-    url: `${config.baseAPI}/beaver-admin/api/admin/file/v1/detail`,
+    url: `${config.baseAPI}/beaver-backend/api/admin/file/v1/detail`,
     params: { id }
   })
 }
@@ -55,7 +55,7 @@ export function getFileDetailApi(id: number) {
 export function deleteFileApi(id: number) {
   return ajax<IDeleteFileRes>({
     method: "POST",
-    url: `${config.baseAPI}/beaver-admin/api/admin/file/v1/delete`,
+    url: `${config.baseAPI}/beaver-backend/api/admin/file/v1/delete`,
     data: { id }
   })
 }
@@ -64,7 +64,7 @@ export function deleteFileApi(id: number) {
 export function batchDeleteFileApi(data: IBatchDeleteFileReq) {
   return ajax<IBatchDeleteFileRes>({
     method: "POST",
-    url: `${config.baseAPI}/beaver-admin/api/admin/file/v1/batch_delete`,
+    url: `${config.baseAPI}/beaver-backend/api/admin/file/v1/batch_delete`,
     data
   })
 }
@@ -73,7 +73,7 @@ export function batchDeleteFileApi(data: IBatchDeleteFileReq) {
 export function getUploadTokenApi() {
   return ajax<IGetUploadTokenRes>({
     method: "POST",
-    url: `${config.baseAPI}/beaver-admin/api/admin/file/v1/upload_token`
+    url: `${config.baseAPI}/beaver-backend/api/admin/file/v1/upload_token`
   })
 }
 
@@ -97,7 +97,7 @@ export function uploadFileApi(data: IUploadFileReq, uploadToken: string) {
 export function saveFileApi(data: ISaveFileReq) {
   return ajax<ISaveFileRes>({
     method: "POST",
-    url: `${config.baseAPI}/beaver-admin/api/admin/file/v1/save`,
+    url: `${config.baseAPI}/beaver-backend/api/admin/file/v1/save`,
     data
   })
 }

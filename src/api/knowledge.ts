@@ -47,7 +47,7 @@ import type {
 import config from "@/config/env"
 import { ajax } from "@/utils/request"
 
-const knowledgeBase = `${config.baseAPI}/beaver-admin/api/admin/knowledge/v1`
+const knowledgeBase = `${config.baseAPI}/beaver-backend/api/admin/knowledge/v1`
 
 // ==================== 集合 ====================
 

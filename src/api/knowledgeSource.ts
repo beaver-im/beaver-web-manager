@@ -46,7 +46,7 @@ import type {
   IUploadKnowledgeSourceDocRes
 } from "@/types/api/knowledgeSource"
 
-const sourceBase = `${config.baseAPI}/beaver-admin/api/admin/knowledge/v1`
+const sourceBase = `${config.baseAPI}/beaver-backend/api/admin/knowledge/v1`
 
 export function listKnowledgeSourceApi(params: IListKnowledgeSourceReq) {
   return ajax<IListKnowledgeSourceRes>({
