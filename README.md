@@ -1,7 +1,7 @@
 # Beaver Manager
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-3.0.4-blue.svg)](VERSION)
+[![Version](https://img.shields.io/badge/version-3.1.4-blue.svg)](VERSION)
 [![Vue](https://img.shields.io/badge/Vue-3.x-brightgreen.svg)](https://vuejs.org/)
 [![Element Plus](https://img.shields.io/badge/Element%20Plus-2.x-blue.svg)](https://element-plus.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
@@ -11,7 +11,7 @@
 
 独立可选配套系统：本系统搭配可选增值服务 [beaver-server-backend](https://github.com/beaver-im/beaver-server-backend) 使用；核心仓 [beaver-server](https://github.com/beaver-im/beaver-server) 与客户端自身即可形成完整 IM 闭环。
 
-**当前版本：[3.0.4](VERSION)**（以仓库根目录 [`VERSION`](VERSION) 文件为准）
+**当前版本：[3.1.0](VERSION)**（以仓库根目录 [`VERSION`](VERSION) 文件为准）
 
 [English](README_EN.md) | [中文](README.md)
 
